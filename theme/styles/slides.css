@@ -102,11 +102,10 @@
 .beamer-timeline table { margin: auto 0; }
 /* The table stays semantic; column headings are redundant on this layout. */
 .beamer-timeline thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-.beamer-timeline td { padding: 28px 0; vertical-align: middle; font-size: var(--beamer-body); }
+.beamer-timeline td { padding: 14px 0; vertical-align: middle; font-size: var(--beamer-body); }
 .beamer-timeline tr:last-child td { border-bottom: 0; }
 .beamer-timeline td:first-child { width: 255px; padding-right: 32px; font-weight: 600; white-space: nowrap; }
 .beamer-timeline td a { color: inherit; white-space: nowrap; }
-.beamer-timeline .beamer-content > p:last-child { font-size: var(--beamer-meta); color: var(--beamer-muted); }
 .beamer-center .beamer-content { justify-content: center; }
 .beamer-center h1 { border-bottom: 0; }
 .beamer-columns { display: grid; gap: 48px; min-height: 0; }

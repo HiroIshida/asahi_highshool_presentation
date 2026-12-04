@@ -35,7 +35,7 @@ test('移行した4枚の内容・リンク・画像・ナビゲーション', a
   await expect(active(page).getByRole('link', { name: '（AlphaGo）', exact: true })).toHaveAttribute('href', 'https://deepmind.google/research/alphago/')
   await expect(active(page).getByRole('link', { name: '（Waymo）', exact: true })).toHaveAttribute('href', 'https://waymo.com/blog/2020/10/waymo-is-opening-its-fully-driverless-service-in-phoenix/')
   await expect(active(page).getByRole('link', { name: '（π₀）', exact: true })).toHaveAttribute('href', 'https://www.pi.website/blog/pi0')
-  await expect(active(page).getByText('※ 初成功年や難易度の順位ではなく、各分野の代表的な到達点。')).toBeVisible()
+  await expect(active(page).getByText('モラベックのパラドックス')).toBeVisible()
   await expect(active(page).getByRole('button', { name: '次のスライド', exact: true })).toBeDisabled()
   await page.keyboard.press('PageUp')
   await expect(active(page).locator('.page-count')).toHaveText('3 / 4')
