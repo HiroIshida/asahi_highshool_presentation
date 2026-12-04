@@ -1,2 +1,18 @@
-# Generated browser previews
+# Dependencies
+node_modules/
+
+# Generated slides and caches
+/dist/
+/dist-examples/
+/.slidev/
+*.tsbuildinfo
+
+# Browser previews and test output
 /preview*.png
+/playwright-report/
+/test-results/
+/artifacts/
+
+# Local logs and OS metadata
+npm-debug.log*
+.DS_Store

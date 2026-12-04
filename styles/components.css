@@ -1,0 +1,24 @@
+.media-player { display: block; aspect-ratio: 16 / 9; background: #e9eef2; max-width: 100%; border: 0; }
+.media-player iframe { display: block; width: 100%; height: 100%; border: 0; }
+.video-poster { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; }
+.video-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.video-poster .poster-title { display: block; padding: 48px; }
+.play-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; background: #172a3ed9; border-radius: 8px; font-size: 32px; padding: 8px 22px; transition: background .15s; }
+.video-poster:hover .play-icon { background: #bc2828; }
+.external-embed { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; }
+.external-embed iframe, .embed-load { width: 100%; flex: 1; min-height: 0; border: 1px solid var(--beamer-line); background: var(--beamer-tint); }
+.external-embed figcaption { font-size: var(--beamer-meta); }
+.interactive-plot, .pendulum-simulation { width: 100%; min-height: 0; }
+.interactive-plot svg, .pendulum-simulation svg { display: block; width: 100%; height: 390px; overflow: visible; }
+.plot-grid path { stroke: var(--beamer-line); stroke-width: 1; }
+.plot-axis path { stroke: var(--beamer-muted); stroke-width: 1.5; }
+.plot-ticks { fill: var(--beamer-muted); text-anchor: middle; font-size: 24px; }
+.plot-curve { stroke: var(--beamer-blue); stroke-width: 4; }
+.interactive-controls { display: flex; align-items: center; gap: 28px; font-size: 36px; margin-top: 20px; }
+.interactive-controls label { white-space: nowrap; }
+.interactive-controls output { font-variant-numeric: tabular-nums; }
+.interactive-controls input[type='range'] { flex: 1; min-width: 100px; height: 36px; accent-color: var(--beamer-blue); }
+.interactive-controls button { border: 1px solid var(--beamer-blue); padding: 8px 24px; color: var(--beamer-navy); background: var(--beamer-tint); }
+.pendulum-support, .pendulum-rod { stroke: var(--beamer-navy); stroke-width: 5; }
+.pendulum-bob { fill: var(--beamer-blue); }
+.simulation-time { fill: var(--beamer-text); font-size: 30px; }

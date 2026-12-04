@@ -1,0 +1,21 @@
+{
+  "name": "slidev-theme-asahi-beamer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "slidev": ">=53.2.1 <54" },
+  "slidev": {
+    "colorSchema": "light",
+    "defaults": {
+      "aspectRatio": "16/9",
+      "canvasWidth": 1600,
+      "colorSchema": "light",
+      "fonts": { "sans": "Noto Sans JP", "provider": "none" },
+      "htmlAttrs": { "lang": "ja" },
+      "routerMode": "hash",
+      "transition": "none",
+      "defaults": { "layout": "default" },
+      "themeConfig": { "navy": "#173655", "accent": "#286899" }
+    }
+  }
+}

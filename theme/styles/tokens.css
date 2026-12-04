@@ -1,0 +1,18 @@
+:root {
+  --beamer-navy: var(--slidev-theme-navy, #173655);
+  --beamer-blue: var(--slidev-theme-accent, #286899);
+  --beamer-text: #202d3a;
+  --beamer-muted: #526274;
+  --beamer-line: #ccd7e1;
+  --beamer-tint: #f0f5fa;
+  --beamer-alert: #9a3535;
+  /* 1600 × 900 canvas. Keep the type scale small and predictable. */
+  --beamer-title: 77px;
+  --beamer-body: 54px;
+  --beamer-quiz: 86px;
+  --beamer-meta: 24px;
+  --beamer-gutter: 84px;
+  --beamer-nav-height: 58px;
+  --beamer-footer-height: 44px;
+  --beamer-content-top: 82px;
+}

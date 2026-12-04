@@ -1,0 +1,145 @@
+# 再利用可能な部品
+
+すべてMarkdownから呼び出せます。通常の文章・数式は部品の内側でもMarkdownで記述し、開始・終了タグと本文の間に空行を入れます。動く実例は `npm run dev:examples`。
+
+## 学術ブロック
+
+`Definition`（定義）、`Theorem`（定理）、`Proof`（証明）、`Lemma`（補題）、`Example`（具体例）、`Remark`（補足）、`Alert`（重要）。全て共通の `AcademicBlock` とテーマCSSを利用します。
+
+```md
+<Theorem title="平方の非負性">
+
+任意の実数 $x$ に対して $x^2 \geq 0$。
+
+</Theorem>
+```
+
+| パラメータ | 内容 |
+| --- | --- |
+| `title` | 任意。ブロックの題名 |
+| `label` | 任意。英語資料なら `label="Theorem"` などで種別名を変更 |
+| 本文スロット | Markdown、数式、箇条書き等 |
+
+`Proof`には証明終了記号を自動表示します。ブロックを詰め込むために文字を小さくせず、枚数を分けてください。
+
+## YouTube
+
+```md
+<YouTube id="EP_8DAHyqMM" title="Robot folds laundry | Generalist" poster="/assets/laundry.jpg" />
+```
+
+| パラメータ | 内容 |
+| --- | --- |
+| `id` | 必須。YouTube動画ID |
+| `title` | 必須。動画名・アクセス可能なラベル |
+| `poster` | 任意。`public/` 配下の画像URL |
+| `alt` | 任意。ポスターの代替テキスト。省略時はtitle |
+| `:start="30"` | 任意。再生開始秒数、既定0 |
+
+クリックするまではYouTubeへ接続せず、ローカルのポスターを表示します。退出時はiframeを破棄して音声も停止。標準 `<Youtube>` ではポスター・退出時の破棄を扱えないため、この用途のみ独自部品を使用しています。動画配信元で埋め込みが無効化されている場合は再生できないので、Markdownの出典リンクも残してください。
+
+## ローカル動画
+
+```md
+<Video src="/assets/pendulum-demo.webm" title="振り子" poster="/assets/pendulum-demo.png" muted loop />
+```
+
+| パラメータ | 内容 |
+| --- | --- |
+| `src` / `title` | 必須。ファイルのURL / 動画名 |
+| `poster` / `type` | 任意。ポスター / MIME type |
+| `muted` / `loop` / `autoplay` | 任意の真偽値。既定は全てfalse |
+
+Slidev標準の `SlidevVideo` を薄くラップしています。操作ボタン、ページ退出時の停止・先頭への復帰、印刷時のポスターは標準機能に任せています。自動再生はブラウザのポリシーに依存するため、使う場合は `muted` も指定します。
+
+## グラフ
+
+```md
+<InteractivePlot kind="sine" :amplitude="1" :frequency="1" title="正弦波" />
+```
+
+正弦波または余弦波をSVGで描画します。横軸は $-2\pi$ から $2\pi$、縦軸は $-2$ から $2$。
+
+| パラメータ | 内容 |
+| --- | --- |
+| `kind` | `sine`（既定）または `cosine` |
+| `amplitude` | 振幅。0〜2、既定1 |
+| `frequency` | 角周波数。0.5〜3、既定1 |
+| `title` | 読み上げ用の説明 |
+
+スライダーはキーボード操作に対応し、操作中の矢印キーでページが移動することはありません。別の関数やデータのグラフが必要なら、この部品を拡張するか新しいVue部品に分離します。Markdownに計算コードを埋め込まず、任意文字列の `eval` も使いません。
+
+## シミュレーション
+
+```md
+<Simulation :length="1" :gravity="9.81" :damping="0.12" :initial-angle="35" />
+```
+
+非線形の減衰振り子 $\ddot\theta=-(g/\ell)\sin\theta-c\dot\theta$ の教材用シミュレーションです。
+
+| パラメータ | 単位・既定値 |
+| --- | --- |
+| `length` | 長さ、m。0.5〜2、既定1 |
+| `gravity` | 重力加速度、m/s²。既定9.81 |
+| `damping` | 角速度に対する減衰係数、s⁻¹。既定0.12 |
+| `initialAngle` | 初期角度、度。既定35、初期角速度0 |
+
+開始・一時停止・リセット・長さ変更に対応。長さを変えると初期状態に戻ります。積分は最大1/240秒の刻みの半陰的Euler法。ページ退出、タブ非表示、部品の破棄で停止し、一覧や印刷では動きません。教材用の数値近似であり、精密な研究計算用ソルバーではありません。独自のシミュレーションも同じ有効状態の管理を使ってVueに実装できます。
+
+## 外部Webコンテンツ
+
+```md
+<Embed src="https://www.youtube.com/embed/EP_8DAHyqMM" title="Generalistの動画ページ" />
+```
+
+`src`と`title`は必須。クリック時にiframeを読み込み、退出時に破棄します。「別タブで開く」リンクを常に表示します。埋め込み先のCSP / X-Frame-Optionsで拒否されるページには使えません。ログインが必要なサービスや信頼できないスクリプトの取り込みは避け、公開の埋め込み用URLを使ってください。
+
+## 複数カラム
+
+通常は `layout: two-cols` とSlidevの名前付きスロットを使用します。タイトルと左右の内容だけを記述できます。
+
+```md
+---
+layout: two-cols
+---
+
+::title::
+
+# 学習と評価
+
+::default::
+
+- 学習データ
+- 方策
+
+::right::
+
+評価用の文章や数式。
+```
+
+本文の一部だけを2列にする場合は `Columns` を使用します。`ratio` は左:右、既定は `1:1`。
+
+```md
+<Columns ratio="2:1">
+<template #left>
+
+左側の文章。
+
+</template>
+<template #right>
+
+右側の文章。
+
+</template>
+</Columns>
+```
+
+## 部品の追加と再利用
+
+1. `components/` にVue SFCを追加し、引数を `defineProps` で宣言。
+2. 外観は `styles/components.css` に集約。色と文字サイズはテーマの変数を参照。
+3. 公開素材のURLは `lib/assets.ts` の `assetUrl()` で解決。サブディレクトリ配布にも対応。
+4. 再生・アニメーションがある部品は `usePresentationActive()` を使い、退出時に停止。イベントリスナーとタイマーは破棄時に解除。
+5. `examples.md` に小さな利用例を追加し、挙動が変わる機能はブラウザテストを追加。
+
+グラフやシミュレーションの操作状態は各ブラウザ内の状態です。発表者画面と聴衆画面のスライド移動はSlidevが同期しますが、独自部品のスライダー値・再生状態は自動同期しません。操作を見せる際は、投影する画面を直接操作してください。
