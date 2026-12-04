@@ -43,6 +43,7 @@ styles/                    # 動画・グラフ等の部品用CSS
 public/                    # 写真・動画・アイコン
 setup/routes.ts            # 旧HTMLのリンクとの互換性
 tests/                     # 実際のブラウザで行う機能テスト
+.github/workflows/         # GitHub ActionsでHTML成果物を生成
 docs/components.md         # 部品の使い方とパラメータ
 AGENTS.md                  # 人間とAIの編集ルール
 ```
@@ -105,6 +106,20 @@ src: ./slides/05-learning.md
 画面は16:9の発表用キャンバスを拡大縮小します。スマートフォンでは横向き表示を推奨します。旧HTMLの縦画面向け文書リフローは使わず、Slidevのスライド表示に統一しています。
 
 Noto Sans JPとKaTeXのフォント、写真、ローカル動画はビルドに含まれます。外部動画・外部Webコンテンツの再生にはネット接続が必要です。PDFなどの静的出力には操作機能を保持できません。
+
+## GitHub ActionsのHTML成果物
+
+`.github/workflows/build-slides.yml` がpush・プルリクエスト・手動実行で起動します。`.nvmrc` のNode.jsと `npm ci` で環境を揃え、型検査と本編のビルドを行います。
+
+生成した `dist/` 一式（HTML、JavaScript、CSS、画像、フォント等）を、**`slides-html`** という成果物として30日間保存します。GitHubの **Actions → Build slides → 実行結果 → Artifacts → slides-html** からZIPをダウンロードできます。
+
+展開したディレクトリで次を実行し、`http://localhost:8000/` を開くと表示できます。ZIP内のファイル構成はそのまま保ってください。
+
+```bash
+python3 -m http.server 8000
+```
+
+生成物は引き続き `.gitignore` の対象です。
 
 ## テーマの選定と移行
 
