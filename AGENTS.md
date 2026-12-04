@@ -13,7 +13,9 @@
 - セクションの最初のスライドに `section:` を付ける。上部ナビゲーションとページ進捗は自動計算する。
 - ページ番号、全画面、矢印キー、発表者モード等は共通枠とSlidevに任せる。個々のスライドに制御コードを書かない。
 - 動画やシミュレーションはページ退出・非表示時に停止させる。プレビュー・一覧・印刷で自動再生しない。
-- 古いHTMLはGit履歴に保存済み。`dist/`、`dist-examples/` は生成物であり編集・コミットしない。
+- 古いHTMLはGit履歴に保存済み。`dist/`、`dist-examples/`、`dist-standalone/`、`dist-standalone-examples/` は生成物であり編集・コミットしない。
+- 配布用は `npm run build:standalone` の `dist-standalone/slides.html`。Markdownから自動生成し、HTMLを直接編集する方式には戻さない。GitHub Actionsの `slides-html` 成果物にもこの1ファイルを入れる。
+- standaloneは空のフォルダへHTMLだけコピーし、ネット接続なしの `file://` で表示・操作・画像・フォントを確認する。YouTube等の外部コンテンツはネット接続が必要で、埋め込みが再生できない場合にも出典リンクを使えるようにする。
 - READMEは高校生にも見せるため、短い英語で概要と成果物のダウンロード先を示す。制作過程や移行の経緯、実装の詳細を並べない。
 - 部品の詳しい利用方法とAPIは `docs/components.md` を参照する。
 

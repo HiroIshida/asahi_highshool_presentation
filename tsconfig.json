@@ -11,5 +11,5 @@
     "allowImportingTsExtensions": true,
     "types": ["vite/client", "@slidev/types", "@slidev/client/shim.d.ts", "@slidev/client/shim-vue.d.ts"]
   },
-  "include": ["components/**/*.vue", "lib/**/*.ts", "theme/**/*.vue", "theme/**/*.ts", "styles/**/*.ts", "setup/**/*.ts", "tests/**/*.ts", "playwright.config.ts", "env.d.ts"]
+  "include": ["components/**/*.vue", "lib/**/*.ts", "theme/**/*.vue", "theme/**/*.ts", "styles/**/*.ts", "setup/**/*.ts", "build/**/*.ts", "tests/**/*.ts", "vite.config.ts", "playwright.config.ts", "env.d.ts"]
 }

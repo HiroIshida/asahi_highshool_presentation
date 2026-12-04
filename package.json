@@ -2,17 +2,21 @@
   "name": "asahi-robotics-slides",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24.23.0 <25" },
+  "engines": {
+    "node": ">=24.23.0 <25"
+  },
   "scripts": {
     "dev": "slidev slides.md --port 3030",
     "dev:examples": "slidev examples.md --port 3031",
     "build": "slidev build slides.md",
     "build:examples": "slidev build examples.md --out dist-examples",
+    "build:standalone": "node scripts/build-standalone.mjs",
+    "build:standalone:examples": "node scripts/build-standalone.mjs examples",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "preview:examples": "vite preview --outDir dist-examples --host 127.0.0.1 --port 4174 --strictPort --bypass-lock",
     "typecheck": "vue-tsc --noEmit",
     "test": "playwright test",
-    "check": "npm run typecheck && npm run build && npm run build:examples && npm test"
+    "check": "npm run typecheck && npm run build && npm run build:examples && npm run build:standalone && npm run build:standalone:examples && npm test"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-jp": "5.3.1",
@@ -26,10 +30,13 @@
     "@types/file-saver": "2.0.7",
     "typescript": "6.0.3",
     "vite": "8.4.0",
+    "vite-plugin-singlefile": "2.3.4",
     "vue-tsc": "3.3.14"
   },
   "overrides": {
     "dompurify": "3.5.1",
-    "pptxgenjs": { "image-size": "2.3.0" }
+    "pptxgenjs": {
+      "image-size": "2.3.0"
+    }
   }
 }

@@ -4,6 +4,8 @@ node_modules/
 # Generated slides and caches
 /dist/
 /dist-examples/
+/dist-standalone/
+/dist-standalone-examples/
 /.slidev/
 *.tsbuildinfo
 

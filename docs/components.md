@@ -2,6 +2,16 @@
 
 すべてMarkdownから呼び出せます。通常の文章・数式は部品の内側でもMarkdownで記述し、開始・終了タグと本文の間に空行を入れます。動く実例は `npm run dev:examples`。
 
+## 単一HTMLでの配布
+
+`npm run build:standalone` で本編を `dist-standalone/slides.html` に生成します。サーバーは不要で、ファイルをブラウザで直接開けます。サンプルは `npm run build:standalone:examples` で `dist-standalone-examples/slides.html` に出力します。従来の `npm run build` はHTTP配信用の出力です。
+
+`vite-plugin-singlefile` がJavaScript・CSS・フォントをまとめ、`build/standalone.ts` がMarkdownや部品に書かれた静的な `public/` 素材URLを埋め込みます。例えば `/assets/laundry.jpg` は同じ記法のまま使えます。ファイル名をJavaScriptで動的に組み立てる素材や外部URLは、この埋め込みの対象外です。
+
+埋め込み画像に対する余分な読み込みを避けるため、共通テーマの `preloadImages` は `false` にしています。
+
+YouTubeの埋め込み・出典リンクは通常版と同じです。外部動画はオフラインにはなりません。`file://` からの埋め込み再生がブラウザ・配信元の制約で拒否される場合は、動画の下のYouTubeリンクを利用してください。
+
 ## 学術ブロック
 
 `Definition`（定義）、`Theorem`（定理）、`Proof`（証明）、`Lemma`（補題）、`Example`（具体例）、`Remark`（補足）、`Alert`（重要）。全て共通の `AcademicBlock` とテーマCSSを利用します。
