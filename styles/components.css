@@ -260,3 +260,39 @@
 .robot-data .line { stroke: var(--joint); }
 .robot-data figcaption { margin-top: 8px; gap: 20px; }
 .robot-data figcaption span { margin-left: auto; font-size: 28px; color: var(--beamer-muted); }
+.pi-model { width: 100%; min-height: 0; margin: auto 0; }
+.pi-model svg { display: block; width: 100%; height: 548px; }
+.pi-model text { fill: var(--beamer-text); font-size: 36px; text-anchor: middle; }
+.pi-model text.title { fill: var(--beamer-navy); font-weight: 700; }
+.pi-model text.large { fill: var(--beamer-navy); font-size: 46px; font-weight: 700; }
+.pi-model text.inverse { fill: white; }
+.pi-model .frame { fill: none; stroke: var(--beamer-navy); stroke-width: 4; }
+.pi-model .tag { fill: var(--beamer-navy); }
+.pi-model .data { fill: var(--beamer-navy); }
+.pi-model .token { stroke-width: 3; }
+.pi-model .token.blue, .pi-model .encoder { fill: #c3d3e0; stroke: #2f5b7c; }
+.pi-model .token.green { fill: #d5dfcf; stroke: #5f7d57; }
+.pi-model .pill { fill: none; stroke-width: 3; }
+.pi-model .pill.blue { stroke: #2f5b7c; }
+.pi-model .pill.green { stroke: #5f7d57; }
+.pi-model .network { fill: white; stroke-width: 4; }
+.pi-model .network.blue { stroke: #2f5b7c; }
+.pi-model .network.green { stroke: #5f7d57; }
+.pi-model .encoder { stroke-width: 3; stroke-linejoin: round; }
+.pi-model .flow { fill: none; stroke: var(--beamer-muted); stroke-width: 6; }
+.pi-model .small { fill: none; stroke: var(--beamer-muted); stroke-width: 4; }
+.pi-model .head { fill: var(--beamer-muted); }
+
+.specialist-system { width: 100%; min-height: 0; margin: auto 0; }
+.specialist-system svg { display: block; width: 100%; height: 566px; overflow: visible; }
+.specialist-system svg svg { width: 272px; height: 272px; overflow: hidden; }
+.specialist-system text { fill: var(--beamer-text); font-size: 36px; text-anchor: middle; }
+.specialist-system text.strong { fill: var(--beamer-navy); font-weight: 700; }
+.specialist-system text.accent { fill: #8a5a12; }
+.specialist-system text.inverse { fill: white; }
+.specialist-system .mark { fill: none; stroke: #f09a1a; stroke-width: 8; }
+.specialist-system .leader { fill: none; stroke: var(--beamer-navy); stroke-width: 4; }
+.specialist-system .mark-line { stroke: #f09a1a; }
+.specialist-system .flow { fill: none; stroke: var(--beamer-muted); stroke-width: 6; }
+.specialist-system .head { fill: var(--beamer-muted); }
+.specialist-system .result { fill: var(--beamer-navy); }

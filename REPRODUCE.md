@@ -91,5 +91,6 @@ uv run --no-project --with imageio-ffmpeg==0.6.0 --with numpy python -I scripts/
 - 元データは [ABC-130k](https://huggingface.co/datasets/XDOF/ABC-130k)（[abc.bot](https://abc.bot/)、Apache License 2.0）。
 - 取得するのは、1エピソード（fold_and_stack_the_trousers）を 640×480 で書き出し直した公開サンプル
   [anshks/abc-130k-640x480-examples](https://huggingface.co/datasets/anshks/abc-130k-640x480-examples)（同じく Apache License 2.0）。
+- π0 の構成のスライドの `public/assets/abc-camera-{top,left,right}.jpg` も、同じエピソードの12秒の3台のカメラの画像（半分の大きさ）。
 - 加えた変更：上のカメラの映像だけを切り出し、2倍速に再エンコード。関節の角度と指令は1秒に10個に間引いて丸めた。
 - ライセンス全文：https://www.apache.org/licenses/LICENSE-2.0

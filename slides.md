@@ -152,3 +152,23 @@ src: ./slides/36-robot-learning.md
 ---
 src: ./slides/37-data-sources.md
 ---
+
+---
+src: ./slides/38-pi-model.md
+---
+
+---
+src: ./slides/39-pi-laundry.md
+---
+
+---
+src: ./slides/40-handheld-data.md
+---
+
+---
+src: ./slides/41-specialist-system.md
+---
+
+---
+src: ./slides/42-generalist-video.md
+---

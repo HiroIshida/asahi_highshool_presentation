@@ -61,6 +61,15 @@ with tempfile.TemporaryDirectory() as tmp:
             poster.send(None)
             poster.send(np.ascontiguousarray(frame))
             poster.close()
+        if number == 360:  # one moment from all three cameras, for the π0 slide
+            views = np.frombuffer(raw, np.uint8).reshape(1440, 640, 3)
+            for row, camera in enumerate(('top', 'left', 'right')):
+                still = imageio_ffmpeg.write_frames(
+                    root / f'public/assets/abc-camera-{camera}.jpg', (320, 240), codec='mjpeg',
+                    pix_fmt_out='yuvj420p', output_params=['-frames:v', '1', '-q:v', '4', '-f', 'image2', '-update', '1'])
+                still.send(None)
+                still.send(np.ascontiguousarray(views[row * 480:(row + 1) * 480:2, ::2]))
+                still.close()
         if number % speed == 0:
             writer.send(np.ascontiguousarray(frame))
     writer.close()

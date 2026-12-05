@@ -9,11 +9,13 @@ const props = withDefaults(defineProps<{
   poster?: string
   alt?: string
   start?: number
+  end?: number
 }>(), { start: 0 })
 const active = usePresentationActive()
 const playing = ref(false)
 const source = computed(() => {
   const params = new URLSearchParams({ autoplay: '1', rel: '0', playsinline: '1', start: String(props.start) })
+  if (props.end) params.set('end', String(props.end))
   return `https://www.youtube.com/embed/${encodeURIComponent(props.id)}?${params}`
 })
 watch(active, value => { if (!value) playing.value = false })
