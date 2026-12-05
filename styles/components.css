@@ -314,3 +314,5 @@
 .scaling-plot .tick { text-anchor: middle; }
 .scaling-plot .axis { text-anchor: middle; writing-mode: vertical-rl; }
 .scaling-plot .better { fill: var(--beamer-navy); font-size: 32px; font-weight: 700; }
+/* A video made of two views side by side, of which only the right one is shown. */
+.right-view .external-video video { object-fit: cover; object-position: right; }

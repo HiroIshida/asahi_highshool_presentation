@@ -188,3 +188,11 @@ src: ./slides/45-egoscale-scaling.md
 ---
 src: ./slides/46-egoscale-robot.md
 ---
+
+---
+src: ./slides/47-sim-nut.md
+---
+
+---
+src: ./slides/48-real-nut.md
+---
