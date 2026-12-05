@@ -95,6 +95,8 @@
 .beamer-progress { position: absolute; bottom: var(--beamer-footer-height); left: 0; height: 3px; background: var(--beamer-blue); }
 .beamer-video .beamer-content { gap: 12px; }
 .beamer-video .media-player { width: 1000px; max-width: 100%; margin: auto; }
+/* a video under a short explanation leaves room for the text */
+.beamer-video .beamer-content > h1 + p + .media-player { width: 660px; }
 .beamer-video .beamer-content > p:last-child { font-size: var(--beamer-meta); color: var(--beamer-muted); }
 .beamer-quiz .beamer-content > ul { margin: auto 0; font-size: var(--beamer-quiz); font-weight: 600; }
 .beamer-quiz li + li { margin-top: .35em; }

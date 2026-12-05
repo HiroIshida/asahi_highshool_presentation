@@ -1,7 +1,7 @@
 .media-player { display: block; aspect-ratio: 16 / 9; background: #e9eef2; max-width: 100%; border: 0; }
 .media-player.portrait { aspect-ratio: 406 / 530; height: 590px; align-self: center; background: transparent; }
 .media-player.portrait video { width: 100%; height: 100%; object-fit: contain; }
-.media-player iframe { display: block; width: 100%; height: 100%; border: 0; }
+.media-player iframe, .external-video video { display: block; width: 100%; height: 100%; border: 0; }
 .video-poster { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; }
 .video-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .video-poster .poster-title { display: block; padding: 48px; }
