@@ -8,7 +8,7 @@ layout: video
 
 <Sources>
 
-動画：発表者の大学院時代の研究
+動画：発表者の研究資料より
 
 </Sources>
 

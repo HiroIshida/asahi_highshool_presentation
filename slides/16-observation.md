@@ -23,14 +23,14 @@ layout: video
 
 <Sources>
 
-左：発表者の博士論文 図5.7　検出手法 Detic：X. Zhou ほか, ECCV 2022　[arXiv:2201.02605](https://arxiv.org/abs/2201.02605)
+左：発表者の研究資料より　検出手法 Detic：X. Zhou ほか, ECCV 2022　[arXiv:2201.02605](https://arxiv.org/abs/2201.02605)
 
 右：J. Sturm ほか「A Benchmark for the Evaluation of RGB-D SLAM Systems」IROS 2012 のデータを加工（CC BY 4.0）　[cvg.cit.tum.de/data/datasets/rgbd-dataset](https://cvg.cit.tum.de/data/datasets/rgbd-dataset)
 
 </Sources>
 
 <!--
-発表者ノート：左は博士論文の図5.7を切り抜いたもの。Deticは、言葉で指定した物を画像から見つける手法。
+発表者ノート：左は研究資料の図を切り抜いたもの。Deticは、言葉で指定した物を画像から見つける手法。
 左半分が検出結果、右半分は深度の点群と、対象の棚（緑の枠）の中の物を円柱で表した結果（赤）。
 右の動画は、左半分がカメラの画像、右半分が距離の情報を重ねてできる立体。赤い四角すいはカメラの位置と向き。
 カメラを動かすと、見えた部分から机の上の形ができていく。
