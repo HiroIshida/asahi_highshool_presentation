@@ -172,3 +172,19 @@ src: ./slides/41-specialist-system.md
 ---
 src: ./slides/42-generalist-video.md
 ---
+
+---
+src: ./slides/43-egocentric-cameras.md
+---
+
+---
+src: ./slides/44-egoscale-data.md
+---
+
+---
+src: ./slides/45-egoscale-scaling.md
+---
+
+---
+src: ./slides/46-egoscale-robot.md
+---

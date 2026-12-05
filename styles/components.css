@@ -306,3 +306,11 @@
 .beamer-content:has(> .sources) .specialist-system svg { height: 526px; }
 .beamer-content:has(> .sources) .pi-model svg { height: 532px; }
 .beamer-content:has(> .sources) .beamer-columns img[src*="fridge-model"], .beamer-content:has(> .sources) .beamer-columns img[src*="fridge-camera"] { max-height: 440px; object-fit: contain; }
+
+.figure-pair .beamer-columns img { width: 100%; height: 420px; object-fit: contain; }
+.scaling-plot { width: 100%; margin: 0; }
+.scaling-plot svg { display: block; width: 100%; height: 420px; overflow: visible; }
+.scaling-plot text { fill: var(--beamer-text); font-size: 30px; }
+.scaling-plot .tick { text-anchor: middle; }
+.scaling-plot .axis { text-anchor: middle; writing-mode: vertical-rl; }
+.scaling-plot .better { fill: var(--beamer-navy); font-size: 32px; font-weight: 700; }
