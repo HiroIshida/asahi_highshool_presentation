@@ -1,0 +1,126 @@
+"""The three computations behind every branch of the search, for the left arm of a PR2."""
+import numpy as np
+from plainmp.constraint import SphereAttachmentSpec
+from plainmp.ompl_solver import OMPLSolver, OMPLSolverConfig
+from plainmp.problem import Problem
+from plainmp.psdf import CylinderSDF, Pose
+from plainmp.robot_spec import PR2LarmSpec
+from pr2_ikfast import sample_ik_solution
+from skrobot.coordinates import Coordinates
+
+from .scene import ROBOT_BASE, Can, world_sdf
+
+_JOINT_LIMITS = (  # narrower than the URDF, as on the real robot
+    np.array([-0.5646, -0.3536, -0.65, -2.1213, -2 * np.pi, -2.0, -2 * np.pi]),
+    np.array([2.1354, 1.2963, 3.75, -0.15, 2 * np.pi, -0.1, 2 * np.pi]),
+)
+_POSTURE = dict(
+    torso_lift_joint=0.11444855,
+    r_upper_arm_roll_joint=-1.99333, r_shoulder_pan_joint=-1.99633,
+    r_shoulder_lift_joint=1.19667, r_forearm_roll_joint=-2.87385,
+    r_elbow_flex_joint=-1.85550, r_wrist_flex_joint=-1.68546, r_wrist_roll_joint=-2.97779,
+    l_upper_arm_roll_joint=0.6, l_shoulder_pan_joint=1.5, l_shoulder_lift_joint=-0.3,
+    l_forearm_roll_joint=0.0, l_elbow_flex_joint=-1.85550, l_wrist_flex_joint=-1.68546,
+    l_wrist_roll_joint=2.97779, head_pan_joint=-0.02681, head_tilt_joint=0.82,
+)
+_OPEN_FINGER = 0.327  # finger joint angle for a 6 cm opening
+PREGRASP_OFFSET = 0.05
+
+
+def _ik_solutions(position, yaw: float, constraint, free_angles=None):
+    """Collision-free postures that put the gripper at a position, pointing at a yaw angle.
+
+    The arm has one joint more than needed, so IKFast takes the upper arm roll as a free value.
+    Yields one list of postures for each free value that has any.
+    """
+    x, y, base_yaw = ROBOT_BASE
+    c, s = np.cos(base_yaw), np.sin(base_yaw)
+    dx, dy = position[0] - x, position[1] - y
+    local = [c * dx + s * dy, -s * dx + c * dy, position[2]]  # in the robot's frame
+    c, s = np.cos(yaw - base_yaw), np.sin(yaw - base_yaw)
+    rotation = [[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]]
+    sampler = None if free_angles is None else lambda: iter(free_angles)
+    lb, ub = _JOINT_LIMITS
+    torso = _POSTURE["torso_lift_joint"]
+    for batch in sample_ik_solution(local, rotation, torso, False, sampler, batch=True):
+        valid = [q for q in batch if np.all(q >= lb) and np.all(q <= ub) and constraint.is_valid(q)]
+        if valid:
+            yield valid
+
+
+def _cylinder_points(can: Can, n: int = 8) -> np.ndarray:
+    r, h = can.radius, can.height
+    grid = np.meshgrid(np.linspace(-r, r, n), np.linspace(-r, r, n), np.linspace(-h / 2, h / 2, n))
+    points = np.vstack([g.ravel() for g in grid]).T
+    return points[CylinderSDF(r, h, Pose()).evaluate_batch(points.T) < 0.001]
+
+
+class Arm:
+    def __init__(self):
+        self.spec = PR2LarmSpec()
+        self.model = self.spec.get_robot_model(deepcopy=True)
+        for name, angle in _POSTURE.items():
+            getattr(self.model, name).joint_angle(angle)
+        base = Coordinates([ROBOT_BASE[0], ROBOT_BASE[1], 0.0])
+        base.rotate(ROBOT_BASE[2], "z")
+        self.model.newcoords(base)
+        self.spec.reflect_skrobot_model_to_kin(self.model)
+        self.home = np.array([_POSTURE[n] for n in self.spec.control_joint_names])
+
+    def _set_gripper(self, angle: float) -> None:
+        self.model.l_gripper_l_finger_joint.joint_angle(angle)
+        self.spec.reflect_skrobot_model_to_kin(self.model)
+
+    def _collision_free(self, cans, attachments=()):
+        if attachments:
+            constraint = self.spec.create_collision_const(attachments=attachments, reorder_spheres=False)
+        else:
+            constraint = self.spec.create_collision_const()
+        constraint.set_sdf(world_sdf(cans))
+        return constraint
+
+    def reach(self, pose: np.ndarray, cans) -> np.ndarray | None:
+        """Path from the home posture to a gripper pose (x, y, z, yaw). Returns the last posture."""
+        self._set_gripper(0.0)
+        constraint = self._collision_free(cans)
+        solutions = next(_ik_solutions(pose[:3], pose[3], constraint), None)
+        if solutions is None:
+            return None
+        goal = solutions[0]
+        lb, ub = _JOINT_LIMITS
+        problem = Problem(self.home, lb, ub, goal, constraint, None, np.full(7, 0.015))
+        found = OMPLSolver(OMPLSolverConfig(timeout=0.05)).solve(problem).traj is not None
+        return goal if found else None
+
+    def grasp(self, q: np.ndarray, pose: np.ndarray, other_cans) -> np.ndarray | None:
+        """Posture that moves the open gripper straight forward onto the can (inverse kinematics)."""
+        self._set_gripper(_OPEN_FINGER)
+        forward = pose[:3] + PREGRASP_OFFSET * np.array([np.cos(pose[3]), np.sin(pose[3]), 0.0])
+        # try free values near the current one first, to stay close to the current posture
+        steps = np.radians(np.linspace(1.0, 40.0, 20))
+        free = [q[2]] + [q[2] + sign * step for step in steps for sign in (1, -1)]
+        solutions = next(_ik_solutions(forward, pose[3], self._collision_free(other_cans), free), None)
+        return None if solutions is None else min(solutions, key=lambda s: np.linalg.norm(s - q))
+
+    def carry(self, can: Can, q_start: np.ndarray, q_goal: np.ndarray, other_cans, near: bool) -> bool:
+        """Is there a path from q_start to q_goal while holding the can?"""
+        self._set_gripper(_OPEN_FINGER)
+        self.spec.set_skrobot_model_state(self.model, q_start)
+        held = self.model.l_gripper_tool_frame.copy_worldcoords().inverse_transform_vector(can.position)
+        held[2] += 0.01  # lifted slightly
+        points = _cylinder_points(can) + held
+        attachment = SphereAttachmentSpec(
+            "l_gripper_tool_frame", points.T, np.full(len(points), 0.001), False
+        )
+        constraint = self._collision_free(other_cans, (attachment,))
+        if not (constraint.is_valid(q_start) and constraint.is_valid(q_goal)):
+            return False
+        lb, ub = _JOINT_LIMITS
+        if near:  # a short move within the shelf: search only around the two postures
+            lb = np.maximum(np.minimum(q_start, q_goal) - 0.3, lb)
+            ub = np.minimum(np.maximum(q_start, q_goal) + 0.3, ub)
+            config = OMPLSolverConfig(algorithm_range=0.1, timeout=0.03)
+        else:
+            config = OMPLSolverConfig(algorithm_range=0.5, timeout=0.2)
+        problem = Problem(q_start, lb, ub, q_goal, constraint, None, np.full(7, 0.03))
+        return OMPLSolver(config).solve(problem).traj is not None
