@@ -39,7 +39,7 @@
 .angle-reference { stroke: var(--beamer-muted); stroke-width: 2.5; stroke-dasharray: 6 6; }
 .angle-arc { fill: none; stroke: #c46a00; stroke-width: 5; }
 .arm-configuration text.angle-value { fill: #9a5200; font-size: 26px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: white; stroke-width: 6px; }
-.arm-gripper { fill: none; stroke: var(--beamer-navy); stroke-width: 12; stroke-linejoin: miter; }
+.arm-gripper { fill: none; stroke: var(--beamer-navy); stroke-width: 9; stroke-linejoin: miter; }
 .space-frame { fill: var(--beamer-tint); stroke: var(--beamer-line); stroke-width: 2; }
 .space-axis { stroke: var(--beamer-muted); stroke-width: 1.5; }
 .space-point, .tree-start { fill: var(--beamer-navy); }
@@ -134,7 +134,13 @@
 .arm-map .ghost { stroke-width: 6; stroke-dasharray: 2 12; }
 .arm-map .ghost.start { stroke: var(--beamer-navy); }
 .arm-map .ghost.goal { stroke: var(--arm-goal); }
+.arm-map .ghost.hand { stroke-dasharray: none; stroke-width: 3; }
 .arm-map .link { stroke: var(--beamer-blue); }
+.arm-map .tool { fill: none; stroke: var(--beamer-navy); stroke-linejoin: miter; }
+.arm-map .tool.hit { stroke: var(--beamer-alert); }
+.arm-map .workspace text { font-size: 30px; font-weight: 700; text-anchor: middle; stroke: none; }
+.arm-map .workspace text.start { fill: var(--beamer-navy); }
+.arm-map .workspace text.goal { fill: var(--arm-goal); }
 .arm-map .link.hit { stroke: var(--beamer-alert); }
 .arm-map .joint { fill: var(--beamer-navy); }
 .arm-map .branches { fill: none; stroke: var(--beamer-muted); stroke-width: .8; }

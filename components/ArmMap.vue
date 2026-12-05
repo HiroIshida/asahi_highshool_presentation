@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useNav } from '@slidev/client'
-import { collides, goal, growPoseTree, joints, limits, obstacles, start, thickness, type Pose } from '../lib/armMap'
+import { collides, goal, gripper, gripperPoints, growPoseTree, joints, limits, obstacles, start, thickness, type Pose } from '../lib/armMap'
 import { usePresentationActive } from '../lib/usePresentationActive'
 
-const props = withDefaults(defineProps<{ seed?: number }>(), { seed: 2 })
-const growSeconds = 9
-const moveSeconds = 6
+const props = withDefaults(defineProps<{ seed?: number }>(), { seed: 5 })
+const growSeconds = 4
+const moveSeconds = 4
 
 const tree = computed(() => growPoseTree(props.seed))
 const path = computed(() => {
@@ -53,17 +53,23 @@ const route = computed(() => found.value ? `M${path.value.map(p => `${x(p[0])} $
 const pose = computed<Pose>(() => {
   if (picked.value) return picked.value
   if (!found.value) return start
-  const at = Math.max(0, Math.min(1, (time.value - growSeconds) / moveSeconds)) * (path.value.length - 1)
-  const i = Math.min(Math.floor(at), path.value.length - 2)
+  // at an even speed along the route, whose edges differ in length
+  const lengths = path.value.slice(1).map((p, i) => Math.hypot(p[0] - path.value[i]![0], p[1] - path.value[i]![1]))
+  let left = Math.max(0, Math.min(1, (time.value - growSeconds) / moveSeconds)) * lengths.reduce((a, b) => a + b, 0)
+  let i = 0
+  while (i < lengths.length - 1 && left > lengths[i]!) left -= lengths[i++]!
+  const part = Math.min(1, left / lengths[i]!)
   const from = path.value[i]!
   const to = path.value[i + 1]!
-  return [from[0] + (to[0] - from[0]) * (at - i), from[1] + (to[1] - from[1]) * (at - i)]
+  return [from[0] + (to[0] - from[0]) * part, from[1] + (to[1] - from[1]) * part]
 })
 const drawArm = (p: Pose) => {
   const { elbow, hand } = joints(p)
-  return { elbow, hand, d: `M0 0L${elbow.x} ${-elbow.y}L${hand.x} ${-hand.y}` }
+  const tool = `M${gripperPoints(p).map(q => `${q.x} ${-q.y}`).join('L')}`
+  return { elbow, hand, tool, d: `M0 0L${elbow.x} ${-elbow.y}L${hand.x} ${-hand.y}` }
 }
 const arm = computed(() => drawArm(pose.value))
+const names = [{ kind: 'start', text: 'スタート', at: joints(start).hand }, { kind: 'goal', text: 'ゴール', at: joints(goal).hand }]
 const hit = computed(() => collides(pose.value))
 
 watch([running, active], (_value, _old, onCleanup) => {
@@ -103,13 +109,17 @@ function pick(event: PointerEvent) {
   <figure class="arm-map" @keydown.stop>
     <div class="panel">
       <span>腕</span>
-      <svg class="workspace" viewBox="-215 -215 430 430" role="img" aria-label="2つの関節を持つ腕と障害物">
+      <svg class="workspace" viewBox="-240 -240 480 480" role="img" aria-label="2つの関節を持つ腕と障害物">
         <circle v-for="o in obstacles" :key="o.x" class="blocked" :cx="o.x" :cy="-o.y" :r="o.r" />
-        <path class="ghost start" :d="drawArm(start).d" />
-        <path class="ghost goal" :d="drawArm(goal).d" />
+        <template v-for="g in [{ kind: 'start', arm: drawArm(start) }, { kind: 'goal', arm: drawArm(goal) }]" :key="g.kind">
+          <path class="ghost" :class="g.kind" :d="g.arm.d" />
+          <path class="ghost hand" :class="g.kind" :d="g.arm.tool" />
+        </template>
         <path class="link" :class="{ hit }" :d="arm.d" :stroke-width="thickness * 2" />
+        <path class="tool" :class="{ hit }" :d="arm.tool" :stroke-width="gripper.thickness * 2" />
         <circle class="joint" r="13" />
         <circle class="joint" :cx="arm.elbow.x" :cy="-arm.elbow.y" r="11" />
+        <text v-for="n in names" :key="n.kind" :class="n.kind" :x="n.at.x" :y="-n.at.y - 46">{{ n.text }}</text>
       </svg>
     </div>
     <div class="panel">
@@ -128,9 +138,9 @@ function pick(event: PointerEvent) {
       </svg>
     </div>
     <figcaption>
-      <p><i class="start" />出発</p>
-      <p><i class="goal" />目的</p>
-      <p><i class="blocked" />ぶつかる</p>
+      <p><i class="start" />スタート</p>
+      <p><i class="goal" />ゴール</p>
+      <p><i class="blocked" />障害物</p>
       <div class="interactive-controls">
         <button type="button" :aria-pressed="running" @click="toggle">{{ running ? '一時停止' : '開始' }}</button>
         <button type="button" @click="reset">リセット</button>

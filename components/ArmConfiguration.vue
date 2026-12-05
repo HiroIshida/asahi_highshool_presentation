@@ -85,7 +85,7 @@ const guides = computed(() => {
       <path v-for="(m, i) in arm.marks" :key="`r${i}`" class="angle-reference" :d="m.reference" />
       <path class="arm-link" :d="arm.d" />
       <path v-for="(m, i) in arm.marks" :key="`a${i}`" class="angle-arc" :d="m.arc" />
-      <path class="arm-gripper" :transform="arm.hand" d="M44 -25H8V25H44" />
+      <path class="arm-gripper" :transform="arm.hand" d="M30 -16H6V16H30" />
       <circle v-for="(j, i) in arm.joints" :key="i" class="arm-joint" :cx="j.x" :cy="j.y" r="14" />
       <text v-for="(j, i) in arm.joints" :key="`n${i}`" class="joint-number" :x="j.x" :y="j.y + 6">{{ i + 1 }}</text>
       <text v-for="(m, i) in arm.marks" v-show="m.angle" :key="`v${i}`" class="angle-value" :x="m.label.x" :y="m.label.y + 9">{{ m.angle }}°</text>
