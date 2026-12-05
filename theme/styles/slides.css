@@ -108,6 +108,7 @@
 .beamer-timeline td a { color: inherit; white-space: nowrap; }
 .beamer-center .beamer-content, .beamer-statement .beamer-content { justify-content: center; }
 .beamer-statement h1 { font-size: var(--beamer-quiz); text-align: center; border-bottom: 0; }
+.beamer-statement .beamer-content > p { text-align: center; margin-top: 40px; }
 .beamer-center h1 { border-bottom: 0; }
 .beamer-columns { display: grid; gap: 48px; min-height: 0; }
 .beamer-column { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
