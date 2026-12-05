@@ -228,3 +228,29 @@ layout: two-cols
 ```
 
 探索の木の中の1本の枝（缶を持って他の缶を回り込む、難しい例。`planning_demo` が自動で選ぶ）を強調し、その枝で見つかった腕の動き（`public/assets/fridge-branch.mp4`）を横に表示します。動画は繰り返し再生します。素材は `npm run assets:planning` で作り直せます。
+
+## 直線の学習
+
+```md
+<FunctionFit />
+```
+
+入力と出力の例の点に、直線 y = ax + b を合わせます。スライダーで手で動かすか、「学習」でずれ（二乗誤差）が小さくなる向きに a と b を自動で調整します。x = 8 の予想も表示します。ページを離れると止まり、印刷では合わせた後を表示します。
+
+## 関数の例
+
+```md
+<FunctionExamples />
+```
+
+入力 → 関数 → 出力の箱を3段で表示します。式を人が書ける例（2x + 1）と、例から学習する2つの例（猫の写真、ロボットのカメラの画像）を並べます。
+
+## ロボットの学習データ
+
+```md
+<RobotData />
+```
+
+ニューラルネットの箱の脳の絵は Wikimedia Commons の [Brain-Profile-Optimized gray.svg](https://commons.wikimedia.org/wiki/File:Brain-Profile-Optimized_gray.svg)（CC0）です。
+
+公開データ ABC-130k の1回分の記録を再生し、上のカメラの映像、そのときの関節の角度、次の1秒間の動きの指令を同時に表示します。モデルの出力ではなく、人が操作した記録です。再生はボタンで開始し、ページを離れると停止します。素材の作り直し方は `REPRODUCE.md` を参照してください。

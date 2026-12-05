@@ -78,3 +78,18 @@ npm run check   # 型検査・ビルド・ブラウザテスト
 実機の動画など、ほかの素材はこの手順では作られない。リポジトリにあるファイルをそのまま使う。
 
 探索の仕組みと他のオプションは [planning_demo/README.md](planning_demo/README.md)。
+
+# ロボットの学習データのスライドの素材
+
+「画像と関節の角度から次の動きを学習」の `public/assets/abc-trousers.mp4`・`.jpg` と `lib/abc-trousers.json` は、
+リポジトリの一番上で次のコマンドを実行すると作り直せる（ネット接続と uv が必要）。
+
+```bash
+uv run --no-project --with imageio-ffmpeg==0.6.0 --with numpy python -I scripts/robot-data.py "$PWD"
+```
+
+- 元データは [ABC-130k](https://huggingface.co/datasets/XDOF/ABC-130k)（[abc.bot](https://abc.bot/)、Apache License 2.0）。
+- 取得するのは、1エピソード（fold_and_stack_the_trousers）を 640×480 で書き出し直した公開サンプル
+  [anshks/abc-130k-640x480-examples](https://huggingface.co/datasets/anshks/abc-130k-640x480-examples)（同じく Apache License 2.0）。
+- 加えた変更：上のカメラの映像だけを切り出し、2倍速に再エンコード。関節の角度と指令は1秒に10個に間引いて丸めた。
+- ライセンス全文：https://www.apache.org/licenses/LICENSE-2.0

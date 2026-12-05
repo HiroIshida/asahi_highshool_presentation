@@ -192,3 +192,71 @@
 .rrt-steps .interactive-controls button { flex: 1; }
 .angle-lesson figcaption .interactive-controls { flex-direction: column; align-items: stretch; gap: 16px; margin-top: 20px; }
 .angle-lesson button:disabled { opacity: .4; }
+.function-fit { display: flex; align-items: center; gap: 36px; width: 100%; min-height: 0; margin: auto 0; }
+.function-fit svg { display: block; width: 900px; height: 600px; }
+.function-fit svg text { fill: var(--beamer-text); font-size: 30px; }
+.function-fit .axis { fill: none; stroke: var(--beamer-navy); stroke-width: 3; }
+.function-fit .example { fill: var(--beamer-navy); }
+.function-fit .fitted { fill: none; stroke: var(--beamer-blue); stroke-width: 6; }
+.function-fit .miss { stroke: var(--beamer-alert); stroke-width: 4; }
+.function-fit .guess { fill: white; stroke: #c46a00; stroke-width: 6; }
+.function-fit .guess-guide { stroke: #c46a00; stroke-width: 3; stroke-dasharray: 8 8; }
+.function-fit figcaption { flex: 1; font-size: 40px; }
+.function-fit output { display: block; line-height: 1.8; font-variant-numeric: tabular-nums; }
+.function-fit .guessed { color: #9a5200; font-weight: 700; }
+.function-fit label { display: flex; align-items: center; gap: 20px; margin-top: 16px; }
+.function-fit input { flex: 1; min-width: 0; }
+.function-fit .interactive-controls { gap: 16px; margin-top: 24px; }
+.function-fit .interactive-controls button { flex: 1; }
+.function-examples { display: grid; grid-template-columns: 340px 110px 1fr 110px 340px; grid-template-rows: 62px repeat(3, 156px); column-gap: 0; row-gap: 10px; align-items: center; justify-items: center; width: 100%; margin: auto 0; font-size: var(--beamer-body); }
+.function-examples .head { align-self: end; color: var(--beamer-navy); }
+.function-examples .input { grid-column: 1; }
+.function-examples .in { grid-column: 2; }
+.function-examples .box { grid-column: 3; }
+.function-examples .out { grid-column: 4; }
+.function-examples .output { grid-column: 5; }
+.function-examples .head { grid-row: 1; }
+.function-examples .first { grid-row: 2; }
+.function-examples .second { grid-row: 3; }
+.function-examples .third { grid-row: 4; }
+.function-examples i { font-style: normal; color: var(--beamer-blue); font-size: var(--beamer-quiz); }
+.function-examples div.box { display: flex; flex-direction: column; align-items: center; justify-content: center; align-self: stretch; justify-self: stretch; border-width: 5px; border-style: solid; border-radius: 14px; line-height: 1.35; }
+.function-examples .box span { font-weight: 700; }
+.function-examples .written { border-color: var(--beamer-blue); background: var(--beamer-tint); }
+.function-examples .written span { color: var(--beamer-blue); }
+.function-examples .learned { grid-row: 3 / 5; border-color: #c46a00; background: #fff7ec; }
+.function-examples .learned span { color: #9a5200; }
+.function-examples svg { width: 175px; height: 146px; }
+.function-examples .cat { fill: #f2c38b; stroke: var(--beamer-navy); stroke-width: 4; stroke-linejoin: round; }
+.function-examples .face { fill: none; stroke: var(--beamer-navy); stroke-width: 4; stroke-linecap: round; }
+.function-examples img { display: block; width: 280px; height: 154px; object-fit: cover; }
+.robot-data { width: 100%; min-height: 0; margin: auto 0; }
+.robot-data-flow { display: flex; align-items: flex-start; justify-content: space-between; }
+.robot-data .camera p { margin: 0 0 8px; text-align: center; font-size: 36px; font-weight: 700; line-height: 1.2; color: var(--beamer-navy); }
+.robot-data video { display: block; box-sizing: content-box; width: 400px; height: 300px; border: 4px solid var(--beamer-navy); border-radius: 4px; background: var(--beamer-tint); }
+.robot-data svg { display: block; width: 1016px; height: 548px; overflow: visible; }
+.robot-data text { fill: var(--beamer-text); font-size: 32px; text-anchor: middle; }
+.robot-data text.title { fill: var(--beamer-navy); font-size: 36px; font-weight: 700; }
+.robot-data .zero { stroke: var(--beamer-muted); stroke-width: 2; }
+.robot-data .grid { stroke: var(--beamer-line); stroke-width: 2; stroke-dasharray: 6 5; }
+.robot-data .track { fill: var(--beamer-tint); stroke: var(--beamer-line); stroke-width: 2; }
+.robot-data text.mark { font-size: 22px; }
+.robot-data text.left { text-anchor: end; }
+.robot-data text.right { text-anchor: start; }
+.robot-data .frame { fill: none; stroke: var(--beamer-navy); stroke-width: 4; }
+.robot-data .panel { fill: var(--beamer-tint); stroke: var(--beamer-line); stroke-width: 2; }
+.robot-data .network { fill: #e8eaed; stroke: #9aa2ac; stroke-width: 3; }
+.robot-data .flow { fill: none; stroke: var(--beamer-muted); stroke-width: 6; }
+.robot-data .head { fill: var(--beamer-muted); }
+.robot-data .line { fill: none; stroke-width: 4; }
+.robot-data .joint0 { --joint: #1f3f66; }
+.robot-data .joint1 { --joint: #9a7432; }
+.robot-data .joint2 { --joint: #3f6b4f; }
+.robot-data .joint3 { --joint: #5b4a6f; }
+.robot-data .joint4 { --joint: #8a3b36; }
+.robot-data .joint5 { --joint: #4d7f93; }
+.robot-data .joint6 { --joint: #4b525c; }
+.robot-data .bar { fill: var(--joint); }
+.robot-data .line { stroke: var(--joint); }
+.robot-data figcaption { margin-top: 8px; gap: 20px; }
+.robot-data figcaption span { margin-left: auto; font-size: 28px; color: var(--beamer-muted); }

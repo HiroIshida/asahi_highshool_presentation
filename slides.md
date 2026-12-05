@@ -120,3 +120,31 @@ src: ./slides/28-multi-robot.md
 ---
 src: ./slides/29-learning-based.md
 ---
+
+---
+src: ./slides/30-function.md
+---
+
+---
+src: ./slides/31-function-fit.md
+---
+
+---
+src: ./slides/32-network.md
+---
+
+---
+src: ./slides/33-network-1-5.md
+---
+
+---
+src: ./slides/34-network-1-10.md
+---
+
+---
+src: ./slides/35-network-size.md
+---
+
+---
+src: ./slides/36-robot-learning.md
+---
