@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url'
 
 const active = (page: Page) => page.locator('.slidev-page-active .beamer')
 
-for (const [directory, count] of [['dist-standalone', 17], ['dist-standalone-examples', 11]] as const) {
+for (const [directory, count] of [['dist-standalone', 23], ['dist-standalone-examples', 11]] as const) {
   test(`${directory}: HTMLだけを別フォルダへ移し、オフラインで全ページを開く`, async ({ page, context }, testInfo) => {
     const isolated = await mkdtemp(join(tmpdir(), 'asahi-standalone-'))
     const file = join(isolated, 'slides.html')
@@ -33,9 +33,9 @@ for (const [directory, count] of [['dist-standalone', 17], ['dist-standalone-exa
       if (directory === 'dist-standalone') {
         await page.goto(`${url}#/2`)
         await page.keyboard.press('ArrowRight')
-        await expect(active(page).locator('h1')).toHaveText('工場と身の回りの差')
+        await expect(active(page).locator('h1')).toHaveText('これだけ技術が発達しても身近で役立つロボットがいない')
         await active(page).getByRole('button', { name: '盛り上がるロボット', exact: true }).click()
-        await expect(active(page).locator('.page-count')).toHaveText('1 / 17')
+        await expect(active(page).locator('.page-count')).toHaveText('1 / 23')
         await expect(active(page).getByRole('link', { name: 'Generalist · Foundry', exact: true })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=W0QetQnXU4Q')
       }
       else {

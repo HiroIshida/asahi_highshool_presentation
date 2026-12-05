@@ -15,20 +15,20 @@ test('講演の構成・リンク・画像・ナビゲーション', async ({ pa
   page.on('pageerror', error => errors.push(error.message))
   await visit(page, lecture, 1)
   await expect(active(page).locator('h1')).toHaveText('エンジン部品の組み立て')
-  await expect(active(page).locator('.page-count')).toHaveText('1 / 17')
+  await expect(active(page).locator('.page-count')).toHaveText('1 / 23')
   await expect(active(page).getByRole('link', { name: 'Generalist · Foundry', exact: true })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=W0QetQnXU4Q')
   expect(await active(page).locator('img').evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
-  await expect(active(page).locator('.beamer-nav button')).toHaveText(['盛り上がるロボット', '身近にいないロボット', '計画で動かす', '見る力の進歩', '学んで動かす'])
-  for (const title of ['人型ロボットの蹴りと宙返り', '工場と身の回りの差']) {
+  await expect(active(page).locator('.beamer-nav button')).toHaveText(['盛り上がるロボット', '身近にいないロボット', '探索という考え方', '2つの方法', '探索で動かす', '学んで動かす'])
+  for (const title of ['人型ロボットの蹴りと宙返り', 'これだけ技術が発達しても身近で役立つロボットがいない', '工場と身の回りの差', 'AIの発展', 'こんなにAIが発達しているのになんとかならないの？']) {
     await page.keyboard.press('PageDown')
     await expect(active(page).locator('h1')).toHaveText(title)
   }
-  await active(page).getByRole('button', { name: '計画で動かす', exact: true }).click()
-  await expect(active(page).locator('h1')).toHaveText('囲碁AIの例（先を読んで行動を計画）')
-  for (const title of ['計画に必要なもの', '囲碁と現実世界の違い']) {
+  await active(page).getByRole('button', { name: '探索という考え方', exact: true }).click()
+  await expect(active(page).locator('h1')).toHaveText('囲碁AIの例（先を読んで行動を探索）')
+  for (const title of ['少し難しい因数分解', '探索に必要なもの', 'ロボットを動かす2つの方法', '探索問題への変換', 'ロボットでの探索問題']) {
     await page.keyboard.press('PageDown')
     await expect(active(page).locator('h1')).toHaveText(title)
-    await expect(active(page).locator('tbody tr')).toHaveCount(4)
+    if (title === '探索に必要なもの') await expect(active(page).locator('thead th')).toHaveText(['要素', '囲碁では', '数学では'])
   }
   await active(page).getByRole('button', { name: '学んで動かす', exact: true }).click()
   await expect(active(page).locator('h1')).toHaveText('お手本からの学習')
@@ -40,12 +40,12 @@ test('講演の構成・リンク・画像・ナビゲーション', async ({ pa
 })
 
 test('腕の姿勢の操作と経路探索の完了・リセット', async ({ page }) => {
-  await visit(page, lecture, 9)
+  await visit(page, lecture, 13)
   const point = active(page).locator('.space-point')
   const before = await point.getAttribute('cx')
   await active(page).getByRole('slider', { name: /関節1/ }).fill('120')
   await expect(point).not.toHaveAttribute('cx', before!)
-  await visit(page, lecture, 10)
+  await visit(page, lecture, 14)
   await expect(active(page).locator('.tree-route')).toHaveCount(0)
   await active(page).getByRole('button', { name: '開始', exact: true }).click()
   await expect(active(page).locator('.tree-route')).toHaveCount(1, { timeout: 20000 })
@@ -54,7 +54,7 @@ test('腕の姿勢の操作と経路探索の完了・リセット', async ({ pa
 })
 
 test('囲碁の探索の木：段階表示とリセット', async ({ page }, testInfo) => {
-  await visit(page, lecture, 4)
+  await visit(page, lecture, 7)
   const boards = active(page).locator('.go-board')
   await expect(boards).toHaveCount(1)
   const next = active(page).getByRole('button', { name: '次へ', exact: true })
@@ -67,9 +67,23 @@ test('囲碁の探索の木：段階表示とリセット', async ({ page }, tes
   await expect(boards).toHaveCount(1)
 })
 
+test('因数分解の探索の木：正しい枝の選択', async ({ page }, testInfo) => {
+  await visit(page, lecture, 8)
+  const next = active(page).getByRole('button', { name: '次へ', exact: true })
+  const dead = active(page).locator('.factor-dead')
+  await expect(dead).toHaveCount(0)
+  await next.click()
+  await expect(dead).toHaveText(['✕共通因数でくくる → 共通因数がない'])
+  for (let i = 1; i < 9; i++) await next.click()
+  await expect(next).toBeDisabled()
+  await expect(dead).toHaveCount(6)
+  await expect(active(page).locator('.proof-node.chosen')).toHaveText(['4x² を足して引く', '平方の形にまとめる', '和と差の積にする', '(x² + 2x + 2)(x² − 2x + 2)'])
+  await page.screenshot({ path: testInfo.outputPath('factor.png') })
+})
+
 test('旧HTMLのフラグメントリンク・全画面', async ({ page }) => {
   await page.goto(`${lecture}/index.html#slide-3`)
-  await expect(active(page).locator('.page-count')).toHaveText('3 / 17')
+  await expect(active(page).locator('.page-count')).toHaveText('3 / 23')
   await active(page).getByRole('button', { name: '全画面を切り替え' }).click()
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true)
   await active(page).getByRole('button', { name: '全画面を切り替え' }).click()
@@ -79,7 +93,7 @@ test('旧HTMLのフラグメントリンク・全画面', async ({ page }) => {
 test('YouTubeはクリック時に読み込み、離れると停止', async ({ page }) => {
   // Test our embed lifecycle independently of YouTube availability / consent UI.
   await page.route('https://www.youtube.com/embed/**', route => route.fulfill({ contentType: 'text/html', body: '<p>Video test fixture</p>' }))
-  for (const [slide, id] of [[1, 'W0QetQnXU4Q'], [2, 'JZllfrHRc4g'], [16, '1cllCVK-9lo']] as const) {
+  for (const [slide, id] of [[1, 'W0QetQnXU4Q'], [2, 'JZllfrHRc4g'], [22, '1cllCVK-9lo']] as const) {
     await visit(page, lecture, slide)
     await expect(page.locator('.youtube-player iframe')).toHaveCount(0)
     await active(page).getByRole('button', { name: /^動画を再生：/ }).click()
@@ -89,7 +103,7 @@ test('YouTubeはクリック時に読み込み、離れると停止', async ({ p
   }
 })
 
-for (const [base, count, name] of [[lecture, 17, '講演'], [examples, 11, '機能サンプル']] as const) {
+for (const [base, count, name] of [[lecture, 23, '講演'], [examples, 11, '機能サンプル']] as const) {
   test(`${name}の全ページ：16:9の組版・素材・実行エラー`, async ({ page }, testInfo) => {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))

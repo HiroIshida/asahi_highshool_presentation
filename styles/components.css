@@ -52,10 +52,28 @@
 .go-board.chosen rect { stroke: var(--beamer-alert); stroke-width: 8; }
 .go-tree .interactive-controls output { font-size: var(--beamer-body); }
 .go-tree .interactive-controls button:disabled { opacity: .4; }
-.image-contrast { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 160px; margin: auto 0; }
-.image-contrast figure { display: flex; flex-direction: column; gap: 8px; justify-self: end; }
-.image-contrast figure:last-child { justify-self: start; }
-.beamer-content .image-contrast figure:last-child img { object-position: center 80%; }
-.beamer-content .image-contrast img { display: block; width: 420px; height: 430px; object-fit: cover; }
-.image-contrast figcaption { font-size: var(--beamer-meta); color: var(--beamer-muted); text-align: center; }
-.contrast-message { grid-column: 1 / -1; text-align: center; white-space: nowrap; }
+.proof-node rect { fill: var(--beamer-tint); stroke: var(--beamer-blue); stroke-width: 3; }
+.proof-node.move rect { fill: white; }
+.proof-node text { text-anchor: middle; }
+.proof-node.chosen rect { stroke: var(--beamer-alert); stroke-width: 7; }
+.proof-edge { fill: none; stroke: var(--beamer-muted); stroke-width: 3; }
+.proof-edge.chosen { stroke: var(--beamer-alert); stroke-width: 8; }
+.factor-tree { width: 100%; min-height: 0; }
+.factor-tree svg { display: block; width: 100%; height: 504px; overflow: visible; }
+.factor-tree text { fill: var(--beamer-text); font-size: 36px; }
+.factor-branch { fill: none; stroke: var(--beamer-muted); stroke-width: 3; stroke-dasharray: 10 8; }
+.factor-dead rect { fill: white; stroke: var(--beamer-line); stroke-width: 3; stroke-dasharray: 12 8; }
+.factor-tree .factor-dead text { fill: var(--beamer-muted); }
+.factor-tree .proof-node.chosen text { fill: var(--beamer-alert); font-weight: 700; }
+.factor-tree .interactive-controls { margin-top: 10px; }
+.factor-tree .interactive-controls output { font-size: var(--beamer-body); }
+.factor-tree .interactive-controls button:disabled { opacity: .4; }
+.approach-map { width: 100%; min-height: 0; margin: auto 0; }
+.approach-map svg { display: block; width: 100%; height: 540px; }
+.approach-map text { fill: var(--beamer-text); font-size: 40px; }
+.approach-map .lane, .approach-map .era, .approach-map .strong { font-weight: 700; }
+.approach-map .era, .approach-map .center { text-anchor: middle; }
+.approach-divide { stroke: var(--beamer-muted); stroke-width: 3; stroke-dasharray: 12 10; }
+.approach-search { fill: var(--beamer-tint); stroke: var(--beamer-blue); stroke-width: 4; }
+.approach-early { fill: white; stroke: var(--beamer-line); stroke-width: 3; stroke-dasharray: 12 8; }
+.approach-learn { fill: #fff4f2; stroke: var(--beamer-alert); stroke-width: 4; }

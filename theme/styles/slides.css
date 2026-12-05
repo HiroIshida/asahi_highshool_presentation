@@ -106,7 +106,8 @@
 .beamer-timeline tr:last-child td { border-bottom: 0; }
 .beamer-timeline td:first-child { width: 255px; padding-right: 32px; font-weight: 600; white-space: nowrap; }
 .beamer-timeline td a { color: inherit; white-space: nowrap; }
-.beamer-center .beamer-content { justify-content: center; }
+.beamer-center .beamer-content, .beamer-statement .beamer-content { justify-content: center; }
+.beamer-statement h1 { font-size: var(--beamer-quiz); text-align: center; border-bottom: 0; }
 .beamer-center h1 { border-bottom: 0; }
 .beamer-columns { display: grid; gap: 48px; min-height: 0; }
 .beamer-column { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
