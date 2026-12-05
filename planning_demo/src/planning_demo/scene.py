@@ -11,7 +11,7 @@ def _yaw_pose(position, yaw: float) -> Pose:
 
 
 _DOOR = 2.82743  # opening angle
-_BOXES = [  # size, center, yaw
+BOXES = [  # size, center, yaw
     ((0.49, 0.03, 0.65), (0.245, 0.255, 1.155), 0),  # side walls
     ((0.49, 0.03, 0.65), (0.245, -0.255, 1.155), 0),
     ((0.49, 0.48, 0.03), (0.245, 0.0, 1.465), 0),  # top
@@ -54,6 +54,7 @@ class Can:
         return CylinderSDF(self.radius, self.height, Pose(self.position))
 
 
+NAMES = "ABCDE"  # names of the other cans
 BLUE_CAN = Can(0.31, 0.0145)
 OTHER_CANS = [
     Can(0.2364, -0.0608),
@@ -63,7 +64,7 @@ OTHER_CANS = [
     Can(0.3524, 0.1458),
 ]
 
-_fridge = UnionSDF([BoxSDF(np.array(size), _yaw_pose(center, yaw)) for size, center, yaw in _BOXES])
+_fridge = UnionSDF([BoxSDF(np.array(size), _yaw_pose(center, yaw)) for size, center, yaw in BOXES])
 
 
 def world_sdf(cans) -> UnionSDF:

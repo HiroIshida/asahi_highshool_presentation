@@ -11,19 +11,25 @@ if ! command -v uv >/dev/null; then
 fi
 
 out="out/tree.svg"
+snapshot=""
 args=("$@")
 for ((i = 0; i < ${#args[@]}; i++)); do
   case "${args[i]}" in
     --out) out="${args[i + 1]:-$out}" ;;
     --out=*) out="${args[i]#--out=}" ;;
+    --snapshot) snapshot=1 ;;
     -h | --help) exec uv run planning-demo --help ;;
   esac
 done
 
 uv run planning-demo "$@"
 
+files=("$out")
+[[ -n $snapshot ]] && files+=("$(dirname "$out")/steps.png")
 if command -v google-chrome >/dev/null; then
-  google-chrome --new-window "file://$(readlink -f "$out")" >/dev/null 2>&1 &
+  urls=()
+  for file in "${files[@]}"; do urls+=("file://$(readlink -f "$file")"); done
+  google-chrome --new-window "${urls[@]}" >/dev/null 2>&1 &
 else
-  echo "Open ${out} in a web browser."
+  echo "Open in a web browser: ${files[*]}"
 fi

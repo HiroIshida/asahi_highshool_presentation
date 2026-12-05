@@ -74,61 +74,57 @@ src: ./slides/17-robot-search.md
 ---
 
 ---
-src: ./slides/18-repair.md
+src: ./slides/18-solution.md
 ---
 
 ---
-src: ./slides/19-task-tree.md
+src: ./slides/19-search-growth.md
 ---
 
 ---
-src: ./slides/20-branch-motion.md
+src: ./slides/20-search-graph.md
 ---
 
 ---
-src: ./slides/21-search-graph.md
+src: ./slides/21-configuration.md
 ---
 
 ---
-src: ./slides/22-configuration.md
+src: ./slides/22-rrt.md
 ---
 
 ---
-src: ./slides/23-rrt.md
+src: ./slides/23-planning-results.md
 ---
 
 ---
-src: ./slides/24-planning-results.md
+src: ./slides/24-research.md
 ---
 
 ---
-src: ./slides/25-research.md
+src: ./slides/25-recognition.md
 ---
 
 ---
-src: ./slides/26-recognition.md
+src: ./slides/26-combination.md
 ---
 
 ---
-src: ./slides/27-combination.md
+src: ./slides/27-limits.md
 ---
 
 ---
-src: ./slides/28-limits.md
+src: ./slides/28-tshirt.md
 ---
 
 ---
-src: ./slides/29-tshirt.md
+src: ./slides/29-agentic.md
 ---
 
 ---
-src: ./slides/30-agentic.md
+src: ./slides/30-imitation.md
 ---
 
 ---
-src: ./slides/31-imitation.md
----
-
----
-src: ./slides/32-vla.md
+src: ./slides/31-vla.md
 ---

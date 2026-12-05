@@ -23,8 +23,13 @@ _POSTURE = dict(
     l_forearm_roll_joint=0.0, l_elbow_flex_joint=-1.85550, l_wrist_flex_joint=-1.68546,
     l_wrist_roll_joint=2.97779, head_pan_joint=-0.02681, head_tilt_joint=0.82,
 )
-_OPEN_FINGER = 0.327  # finger joint angle for a 6 cm opening
+OPEN_FINGER = 0.327  # finger joint angle for a 6 cm opening
 PREGRASP_OFFSET = 0.05
+# Path planning gives up after this many collision checks. A limit on time instead would make
+# the result depend on how busy the computer is.
+MAX_CHECKS = 10000
+MAX_TILT = np.radians(20)  # a can that leans more than this would spill
+TAKE_OUT = np.array([0.08, 0.0, 1.07])  # where the blue can is held, just outside the shelf
 
 
 def _ik_solutions(position, yaw: float, constraint, free_angles=None):
@@ -48,6 +53,28 @@ def _ik_solutions(position, yaw: float, constraint, free_angles=None):
             yield valid
 
 
+def _nearby_posture(position, yaw: float, constraint, q: np.ndarray) -> np.ndarray | None:
+    """Inverse kinematics that stays close to a posture."""
+    # try free values near the current one first
+    steps = np.radians(np.linspace(1.0, 40.0, 20))
+    free = [q[2]] + [q[2] + sign * step for step in steps for sign in (1, -1)]
+    solutions = next(_ik_solutions(position, yaw, constraint, free), None)
+    if solutions is None:
+        return None
+    return min((_same_turn(s, q) for s in solutions), key=lambda s: np.linalg.norm(s - q))
+
+
+def _same_turn(q: np.ndarray, near: np.ndarray) -> np.ndarray:
+    """Add full turns to the forearm and wrist so that the arm does not spin to get there."""
+    q = np.array(q, dtype=float)
+    lb, ub = _JOINT_LIMITS
+    for joint in (4, 6):  # the joints that can turn all the way round
+        turned = q[joint] + 2 * np.pi * np.round((near[joint] - q[joint]) / (2 * np.pi))
+        if lb[joint] <= turned <= ub[joint]:
+            q[joint] = turned
+    return q
+
+
 def _cylinder_points(can: Can, n: int = 8) -> np.ndarray:
     r, h = can.radius, can.height
     grid = np.meshgrid(np.linspace(-r, r, n), np.linspace(-r, r, n), np.linspace(-h / 2, h / 2, n))
@@ -56,9 +83,9 @@ def _cylinder_points(can: Can, n: int = 8) -> np.ndarray:
 
 
 class Arm:
-    def __init__(self):
+    def __init__(self, with_mesh: bool = False):
         self.spec = PR2LarmSpec()
-        self.model = self.spec.get_robot_model(deepcopy=True)
+        self.model = self.spec.get_robot_model(with_mesh=with_mesh, deepcopy=True)
         for name, angle in _POSTURE.items():
             getattr(self.model, name).joint_angle(angle)
         base = Coordinates([ROBOT_BASE[0], ROBOT_BASE[1], 0.0])
@@ -80,7 +107,7 @@ class Arm:
         return constraint
 
     def reach(self, pose: np.ndarray, cans) -> np.ndarray | None:
-        """Path from the home posture to a gripper pose (x, y, z, yaw). Returns the last posture."""
+        """Path from the home posture to a gripper pose (x, y, z, yaw)."""
         self._set_gripper(0.0)
         constraint = self._collision_free(cans)
         solutions = next(_ik_solutions(pose[:3], pose[3], constraint), None)
@@ -89,24 +116,48 @@ class Arm:
         goal = solutions[0]
         lb, ub = _JOINT_LIMITS
         problem = Problem(self.home, lb, ub, goal, constraint, None, np.full(7, 0.015))
-        found = OMPLSolver(OMPLSolverConfig(timeout=0.05)).solve(problem).traj is not None
-        return goal if found else None
+        path = OMPLSolver(OMPLSolverConfig(n_max_call=MAX_CHECKS)).solve(problem).traj
+        return None if path is None else path.numpy()
 
     def grasp(self, q: np.ndarray, pose: np.ndarray, other_cans) -> np.ndarray | None:
         """Posture that moves the open gripper straight forward onto the can (inverse kinematics)."""
-        self._set_gripper(_OPEN_FINGER)
+        self._set_gripper(OPEN_FINGER)
         forward = pose[:3] + PREGRASP_OFFSET * np.array([np.cos(pose[3]), np.sin(pose[3]), 0.0])
-        # try free values near the current one first, to stay close to the current posture
-        steps = np.radians(np.linspace(1.0, 40.0, 20))
-        free = [q[2]] + [q[2] + sign * step for step in steps for sign in (1, -1)]
-        solutions = next(_ik_solutions(forward, pose[3], self._collision_free(other_cans), free), None)
-        return None if solutions is None else min(solutions, key=lambda s: np.linalg.norm(s - q))
+        return _nearby_posture(forward, pose[3], self._collision_free(other_cans), q)
 
-    def carry(self, can: Can, q_start: np.ndarray, q_goal: np.ndarray, other_cans, near: bool) -> bool:
-        """Is there a path from q_start to q_goal while holding the can?"""
-        self._set_gripper(_OPEN_FINGER)
-        self.spec.set_skrobot_model_state(self.model, q_start)
-        held = self.model.l_gripper_tool_frame.copy_worldcoords().inverse_transform_vector(can.position)
+    def take_out_posture(self, q: np.ndarray, other_cans) -> np.ndarray | None:
+        """Posture that holds a can level in front of the fridge."""
+        self._set_gripper(OPEN_FINGER)
+        return _nearby_posture(TAKE_OUT, 0.0, self._collision_free(other_cans), q)
+
+    def stays_upright(self, path: np.ndarray) -> bool:
+        """Does a can held along a path stay close to vertical?"""
+        start = self.tool(path[0]).rotation
+        for a, b in zip(path[:-1], path[1:]):
+            for t in np.linspace(0.0, 1.0, 8):
+                turn = self.tool((1 - t) * a + t * b).rotation @ start.T
+                if turn[2, 2] < np.cos(MAX_TILT):
+                    return False
+        return True
+
+    def transit(self, q_start: np.ndarray, q_goal: np.ndarray, cans) -> np.ndarray | None:
+        """Shortened path of the empty arm between two postures."""
+        self._set_gripper(0.0)
+        lb, ub = _JOINT_LIMITS
+        problem = Problem(q_start, lb, ub, q_goal, self._collision_free(cans), None, np.full(7, 0.015))
+        config = OMPLSolverConfig(n_max_call=100 * MAX_CHECKS, shortcut=True)
+        path = OMPLSolver(config).solve(problem).traj
+        return None if path is None else path.numpy()
+
+    def tool(self, q: np.ndarray) -> Coordinates:
+        """Pose of the gripper at a posture."""
+        self.spec.set_skrobot_model_state(self.model, q)
+        return self.model.l_gripper_tool_frame.copy_worldcoords()
+
+    def carry(self, can: Can, q_start: np.ndarray, q_goal: np.ndarray, other_cans) -> np.ndarray | None:
+        """Path from q_start to q_goal while holding the can upright."""
+        self._set_gripper(OPEN_FINGER)
+        held = self.tool(q_start).inverse_transform_vector(can.position)
         held[2] += 0.01  # lifted slightly
         points = _cylinder_points(can) + held
         attachment = SphereAttachmentSpec(
@@ -114,13 +165,14 @@ class Arm:
         )
         constraint = self._collision_free(other_cans, (attachment,))
         if not (constraint.is_valid(q_start) and constraint.is_valid(q_goal)):
-            return False
+            return None
+        # a short move around the shelf: search only around the two postures
         lb, ub = _JOINT_LIMITS
-        if near:  # a short move within the shelf: search only around the two postures
-            lb = np.maximum(np.minimum(q_start, q_goal) - 0.3, lb)
-            ub = np.minimum(np.maximum(q_start, q_goal) + 0.3, ub)
-            config = OMPLSolverConfig(algorithm_range=0.1, timeout=0.03)
-        else:
-            config = OMPLSolverConfig(algorithm_range=0.5, timeout=0.2)
+        lb = np.maximum(np.minimum(q_start, q_goal) - 0.3, lb)
+        ub = np.minimum(np.maximum(q_start, q_goal) + 0.3, ub)
+        config = OMPLSolverConfig(algorithm_range=0.1, n_max_call=MAX_CHECKS)
         problem = Problem(q_start, lb, ub, q_goal, constraint, None, np.full(7, 0.03))
-        return OMPLSolver(config).solve(problem).traj is not None
+        path = OMPLSolver(config).solve(problem).traj
+        if path is None or not self.stays_upright(path.numpy()):
+            return None
+        return path.numpy()

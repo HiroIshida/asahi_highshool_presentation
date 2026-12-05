@@ -79,25 +79,6 @@
 .approach-search { fill: var(--beamer-tint); stroke: var(--beamer-blue); stroke-width: 4; }
 .approach-early { fill: white; stroke: var(--beamer-line); stroke-width: 3; stroke-dasharray: 12 8; }
 .approach-learn { fill: #fff4f2; stroke: var(--beamer-alert); stroke-width: 4; }
-.task-tree { width: 100%; min-height: 0; }
-.task-tree svg { display: block; width: 100%; height: 504px; overflow: visible; }
-.task-tree text { fill: var(--beamer-text); font-size: 36px; }
-.task-tree .shelf > rect { fill: var(--beamer-tint); stroke: var(--beamer-line); stroke-width: 3; }
-.task-tree .shelf > text { text-anchor: middle; fill: var(--beamer-muted); font-size: 28px; }
-.task-tree .can circle { stroke: white; stroke-width: 4; }
-.task-tree .can.target circle { fill: var(--beamer-blue); }
-.task-tree .can.other circle { fill: var(--beamer-alert); }
-.task-tree .can text { text-anchor: middle; fill: white; font-weight: 700; }
-.task-tree .factor-dead text { fill: var(--beamer-muted); }
-.task-tree .proof-node.chosen text { fill: var(--beamer-alert); font-weight: 700; }
-.task-tree .interactive-controls { margin-top: 10px; }
-.task-tree .interactive-controls output { font-size: var(--beamer-body); }
-.task-tree .interactive-controls button:disabled { opacity: .4; }
-.branch-motion { width: 100%; min-height: 0; }
-.branch-motion svg { display: block; width: 100%; height: 560px; }
-.branch-motion text { fill: var(--beamer-text); font-size: 46px; }
-.branch-motion .proof-node.chosen text { fill: var(--beamer-alert); font-weight: 700; }
-.branch-motion .motion-step rect { fill: white; stroke: var(--beamer-blue); stroke-width: 3; }
 .search-graph { --plate-ink: #33271b; --plate-red: #9c2f1f; width: 100%; min-height: 0; margin: 0; }
 .search-graph img { display: block; width: 100%; height: 530px; object-fit: contain; }
 .search-graph figcaption { display: flex; justify-content: center; gap: 48px; margin-top: 18px; font-size: 40px; }
@@ -108,3 +89,36 @@
 .search-graph i.carry { background: var(--plate-ink); }
 .search-graph i.fail::before { content: '×'; display: block; color: var(--plate-ink); font: 42px / 30px serif; text-align: center; }
 .search-graph i.success { width: 56px; height: 7px; background: var(--plate-red); }
+.solution-steps { display: flex; align-items: center; gap: 36px; width: 100%; min-height: 0; margin: 0; }
+.solution-steps .stage { width: 860px; height: 590px; }
+.solution-steps .stage img, .solution-steps .stage .media-player, .solution-steps .stage video { display: block; width: 860px; height: 590px; object-fit: contain; }
+.solution-steps figcaption { flex: 1; }
+.solution-steps output { display: block; font-size: var(--beamer-body); line-height: 1.7; }
+.solution-steps .interactive-controls { margin-top: 40px; }
+.solution-steps button:disabled { opacity: .4; }
+.search-growth { --plate-ink: #33271b; --plate-red: #9c2f1f; --plate-new: #1677c8; position: relative; width: 100%; min-height: 0; margin: 0; }
+.search-growth svg { display: block; width: 100%; height: 515px; }
+.search-growth line { stroke: var(--plate-ink); stroke-opacity: .35; stroke-width: 1; }
+.search-growth line.fresh { stroke: var(--plate-new); stroke-opacity: 1; stroke-width: 2.5; }
+.search-growth line.success { stroke: var(--plate-red); stroke-opacity: 1; stroke-width: 5; }
+.search-growth .dot { fill: var(--plate-ink); }
+.search-growth .dead { fill: none; stroke: var(--plate-ink); stroke-width: 1.4; }
+.search-growth .start, .search-growth .choice { fill: white; stroke: var(--plate-ink); stroke-width: 2; }
+.search-growth .goal { fill: white; stroke: var(--plate-red); stroke-width: 5; }
+.search-growth text { fill: var(--plate-ink); font-size: 22px; text-anchor: middle; }
+.search-growth g.fresh .dot { fill: var(--plate-new); }
+.search-growth g.success .dot { fill: var(--plate-red); }
+.search-growth g.success .start, .search-growth g.success .choice { stroke: var(--plate-red); stroke-width: 4; }
+.search-growth g.success text { fill: var(--plate-red); }
+.search-growth figcaption { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.search-growth output { font-size: 40px; font-variant-numeric: tabular-nums; }
+.search-growth .interactive-controls { margin: 0; }
+.search-growth .interactive-controls button { padding-block: 4px; }
+.search-growth circle.here { fill: none; stroke: var(--plate-new); stroke-width: 4; }
+.search-growth .snapshot { position: absolute; left: 0; top: 213px; width: 440px; height: 302px; border: 4px solid var(--plate-ink); opacity: .65; pointer-events: none; }
+.search-growth .snapshot svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+.search-growth .snapshot.success { border-color: #148c46; }
+.search-growth .snapshot.failure { border-color: #be281e; }
+.search-growth .snapshot span { position: absolute; right: 12px; top: 0; font-size: 72px; line-height: 1.1; font-weight: 700; color: #148c46; }
+.search-growth .snapshot.failure span { color: #be281e; }
+.search-growth .interactive-controls button { padding-block: 4px; }

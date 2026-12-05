@@ -5,6 +5,8 @@ description = "Minimal task and motion planning: move cans aside and take the bl
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
 dependencies = [
+    "imageio>=2.38.0",
+    "imageio-ffmpeg>=0.8.2",
     "numpy",
     "plainmp==0.3.8",
     "pr2-ikfast",
