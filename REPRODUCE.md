@@ -1,0 +1,79 @@
+# 探索のアニメーションと素材の作り直し方
+
+「探索して得られた計画」（動画）と「探索の木の展開」（アニメーション）の素材は、
+`planning_demo/` のプログラムが探索を実行して自動で作る。手で編集しない。
+
+## 必要なもの
+
+- Linux（動画と画像の描画に EGL を使う。確認したのは Ubuntu 24.04）
+- [uv](https://docs.astral.sh/uv/getting-started/installation/)
+- C++ コンパイラ（`sudo apt install build-essential`）
+- 初回はネット接続（Python パッケージ、GitHub の pr2_ikfast、PR2 のロボットモデルを取得する）
+- スライドの表示には Node.js（版は `.nvmrc`）と Google Chrome
+
+## 作り直す
+
+リポジトリの一番上で実行する。
+
+```bash
+npm run assets:planning
+```
+
+Node.js を使わない場合は同じ意味の次のコマンド。
+
+```bash
+cd planning_demo
+uv run --locked planning-demo --slides ../public/assets
+```
+
+探索は数秒で解け、その後の描画を含めて数分以内に終わる。表示が `B → A → C` の順なら、
+いまのスライドと同じ結果。
+
+## 確認する
+
+```bash
+npm ci          # 初回だけ
+npm run check   # 型検査・ビルド・ブラウザテスト
+./run.sh        # http://localhost:3030/ で表示
+```
+
+## 作られるもの
+
+| ファイル | 使うスライド |
+| --- | --- |
+| `public/assets/fridge-start.jpg`、`fridge-move-*.mp4` / `.jpg` | 探索して得られた計画 |
+| `lib/tamp-growth.json` | 探索の木の展開（木の形と順番） |
+| `public/assets/tamp-snaps.jpg` | 探索の木の展開（左下の絵） |
+
+## 変えるところ
+
+| 変えたいこと | 場所 | 素材の作り直し |
+| --- | --- | --- |
+| アニメーションの長さ（30秒） | `planning_demo/src/planning_demo/draw.py` の `GROWTH_SECONDS` | 必要 |
+| 絵を切り替える最短間隔（0.1秒） | 同じファイルの `SNAP_EVERY` | 必要 |
+| 腕の動画の速さ | `planning_demo/src/planning_demo/snapshot.py` の `SPEED` | 必要 |
+| 矢印の形と色 | 同じファイルの `_point_at` | 必要 |
+| 冷蔵庫と缶の配置 | `planning_demo/src/planning_demo/scene.py` | 必要 |
+| 缶の数、乱数の種 | コマンドに `--cans`、`--seed`（既定は 3 と 0） | 必要 |
+| 絵の半透明の度合い、枠の色、位置 | `styles/components.css` の `.search-growth` | 不要 |
+| 画面の動き（再生、○×） | `components/SearchGrowth.vue` | 不要 |
+
+絵の大きさ（`snapshot.py` の `THUMB` と `SHEET_COLUMNS`）を変えるときは、
+`components/SearchGrowth.vue` の `tile` も同じ値にする。
+
+## 結果が変わるとき
+
+缶の数・種・配置・探索のコードを変えると、どかす順番や回数が変わる。次を手で直す。
+
+- `components/SolutionSteps.vue`：手順の文字（「缶Bをどかす」など）と動画の数
+- `slides/*-solution.md`、`slides/*-search-growth.md`：発表者ノート
+
+同じパソコンと同じ `uv.lock` なら探索の結果は同じになる。別のパソコンでは変わる可能性がある。
+描画のわずかな差で、見た目が同じでも動画やその静止画が git の変更扱いになることがある。
+内容を変えていなければ `git checkout -- public/assets/fridge-move-*` で戻せる。
+
+## ここで扱わないもの
+
+実機の動画など、ほかの素材はこの手順では作られない。リポジトリにあるファイルをそのまま使う。
+
+探索の仕組みと他のオプションは [planning_demo/README.md](planning_demo/README.md)。

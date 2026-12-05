@@ -1,5 +1,7 @@
 # Planning demo
 
+How to remake the animations of the lecture slides (in Japanese): [REPRODUCE.md](../REPRODUCE.md).
+
 A robot arm takes the blue can out of a fridge, moving other cans aside first.
 
 ## Run
@@ -11,7 +13,7 @@ Install [uv](https://docs.astral.sh/uv/) and a C++ compiler, then:
 ./run.sh --cans 2 --seed 1
 ./run.sh --snapshot         # also save pictures of the fridge and the robot
 uv run planning-demo --gif      # also save animations of the arm motion
-uv run planning-demo --slides ../public/assets   # remake the videos of the lecture slides
+uv run planning-demo --slides ../public/assets   # remake the animations of the lecture slides
 ```
 
 Without opening a browser: `uv run planning-demo`.
