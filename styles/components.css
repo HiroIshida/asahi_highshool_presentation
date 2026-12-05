@@ -79,16 +79,6 @@
 .approach-search { fill: var(--beamer-tint); stroke: var(--beamer-blue); stroke-width: 4; }
 .approach-early { fill: white; stroke: var(--beamer-line); stroke-width: 3; stroke-dasharray: 12 8; }
 .approach-learn { fill: #fff4f2; stroke: var(--beamer-alert); stroke-width: 4; }
-.search-graph { --plate-ink: #33271b; --plate-red: #9c2f1f; width: 100%; min-height: 0; margin: 0; }
-.search-graph img { display: block; width: 100%; height: 530px; object-fit: contain; }
-.search-graph figcaption { display: flex; justify-content: center; gap: 48px; margin-top: 18px; font-size: 40px; }
-.search-graph figcaption span { display: flex; align-items: center; gap: 14px; }
-.search-graph i { box-sizing: border-box; width: 30px; height: 30px; font-style: normal; }
-.search-graph i.path { border-radius: 50%; background: var(--plate-ink); }
-.search-graph i.pose { border: 5px solid var(--plate-ink); border-radius: 50%; }
-.search-graph i.carry { background: var(--plate-ink); }
-.search-graph i.fail::before { content: '×'; display: block; color: var(--plate-ink); font: 42px / 30px serif; text-align: center; }
-.search-graph i.success { width: 56px; height: 7px; background: var(--plate-red); }
 .solution-steps { display: flex; align-items: center; gap: 36px; width: 100%; min-height: 0; margin: 0; }
 .solution-steps .stage { width: 860px; height: 590px; }
 .solution-steps .stage img, .solution-steps .stage .media-player, .solution-steps .stage video { display: block; width: 860px; height: 590px; object-fit: contain; }
@@ -117,8 +107,11 @@
 .search-growth circle.here { fill: none; stroke: var(--plate-new); stroke-width: 4; }
 .search-growth .snapshot { position: absolute; left: 0; top: 213px; width: 440px; height: 302px; border: 4px solid var(--plate-ink); opacity: .65; pointer-events: none; }
 .search-growth .snapshot svg { display: block; width: 100%; height: 100%; overflow: hidden; }
-.search-growth .snapshot.success { border-color: #148c46; }
-.search-growth .snapshot.failure { border-color: #be281e; }
-.search-growth .snapshot span { position: absolute; right: 12px; top: 0; font-size: 72px; line-height: 1.1; font-weight: 700; color: #148c46; }
-.search-growth .snapshot.failure span { color: #be281e; }
+.search-growth .snapshot.success { border-color: var(--plate-new); }
+.search-growth .snapshot.solved { border-color: var(--plate-red); }
+.search-growth .snapshot span { position: absolute; right: 12px; top: 0; font-size: 72px; line-height: 1.1; font-weight: 700; color: var(--plate-new); animation: snapshot-mark .25s ease-out; }
+.search-growth .snapshot.failure span { color: var(--plate-ink); }
+.search-growth .snapshot.solved span { color: var(--plate-red); }
+.search-growth .snapshot b { position: absolute; left: 10px; top: 4px; font-size: 32px; color: var(--plate-ink); }
+@keyframes snapshot-mark { from { transform: scale(1.5); } to { transform: scale(1); } }
 .search-growth .interactive-controls button { padding-block: 4px; }

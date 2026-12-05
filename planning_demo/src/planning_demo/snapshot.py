@@ -13,7 +13,7 @@ from skrobot.model.primitives import Box, Cylinder
 from skrobot.viewers import OffscreenRenderer
 from skrobot.viewers._offscreen import look_at_pose
 
-from .draw import growth_data, snapshot_times, tree_svg
+from .draw import growth_data, snapshot_times
 from .robot import OPEN_FINGER, Arm
 from .scene import BOXES, NAMES
 
@@ -45,8 +45,8 @@ class Studio:
             self.renderer.add(body)
             self.cans.append(body)
 
-    def take(self, move, fraction: float) -> Image.Image:
-        """The scene part of the way (0 to 1) through a move."""
+    def take(self, move, fraction: float, target: int | None = None) -> Image.Image:
+        """The scene part of the way (0 to 1) through a move, with an arrow above the target can."""
         self.arm.model.l_gripper_l_finger_joint.joint_angle(OPEN_FINGER if move.gripper_open else 0.0)
         start = self.arm.tool(move.path[0])
         place = fraction * (len(move.path) - 1)
@@ -61,17 +61,31 @@ class Studio:
                 body.newcoords(Coordinates(can.position))
         picture = Image.fromarray(np.array(self.renderer.render(eye=EYE, target=TARGET)))
         self._write_names(picture)
+        if target is not None:
+            self._point_at(picture, self.cans[target], move.cans[target])
         return picture
+
+    def _project(self, position) -> tuple:
+        """Where a point of the scene appears in the picture."""
+        x, y, z, _ = np.linalg.inv(look_at_pose(EYE, TARGET)) @ np.append(position, 1.0)
+        focal = 0.5 * SIZE[1] / np.tan(0.5 * FOV)
+        return (SIZE[0] / 2 - focal * x / z, SIZE[1] / 2 + focal * y / z)
+
+    def _point_at(self, picture, body, can) -> None:
+        """A large downward arrow just above a can."""
+        x, y = self._project(body.worldpos() + [0.0, 0.0, can.height / 2])
+        tip = y - 8
+        shape = [(x - 15, tip - 88), (x + 15, tip - 88), (x + 15, tip - 44), (x + 38, tip - 44),
+                 (x, tip), (x - 38, tip - 44), (x - 15, tip - 44)]
+        draw = ImageDraw.Draw(picture)
+        draw.polygon(shape, fill=(255, 190, 0))
+        draw.line(shape + shape[:2], fill=(40, 25, 0), width=7, joint="curve")
 
     def _write_names(self, picture) -> None:
         """Write A, B, ... on the cans, so that they can be told apart."""
-        to_camera = np.linalg.inv(look_at_pose(EYE, TARGET))
-        focal = 0.5 * SIZE[1] / np.tan(0.5 * FOV)
         draw, font = ImageDraw.Draw(picture), ImageFont.load_default(size=34)
         for name, body in zip(NAMES, self.cans[:-1]):
-            x, y, z, _ = to_camera @ np.append(body.worldpos(), 1.0)
-            point = (SIZE[0] / 2 - focal * x / z, SIZE[1] / 2 + focal * y / z)
-            draw.text(point, name, fill="white", font=font, anchor="mm", stroke_width=3, stroke_fill="black")
+            draw.text(self._project(body.worldpos()), name, fill="white", font=font, anchor="mm", stroke_width=3, stroke_fill="black")
 
 
 def _contact_sheet(pictures, columns: int = 3) -> Image.Image:
@@ -162,14 +176,16 @@ def save_gifs(result, folder: Path) -> Path:
     return whole
 
 
-THUMB, SHEET_COLUMNS = (440, 302), 10  # the component SearchGrowth.vue assumes these
+THUMB, SHEET_COLUMNS = (352, 242), 10  # the component SearchGrowth.vue assumes these
 
 
 def snapshot_sheet(result) -> Image.Image:
     """One picture for the start and for each attempt the tree animation shows, row by row.
+    An arrow points at the can the attempt is about.
 
     Each shows how far that attempt got: the arm at the grasp, or holding the can at its new
-    place. For a failure it is the last posture that was still found.
+    place. For a failure it is the last posture that was still found (the home posture if there
+    was no path at all); a failed placement shows the can at the place that was tried.
     """
     studio = Studio(result.moves[0].cans)
     pictures = [studio.take(result.moves[0], 0.0)]
@@ -177,7 +193,7 @@ def snapshot_sheet(result) -> Image.Image:
         node, event = result.history[time - 1]
         motion = result.motions[time - 1]
         placed = not isinstance(event, list) and event.kind == "state"
-        pictures.append(studio.take(motion[0] if placed else motion[-1], 1.0))
+        pictures.append(studio.take(motion[0] if placed else motion[-1], 1.0, target=node.target))
     studio.renderer.close()
     rows = (len(pictures) + SHEET_COLUMNS - 1) // SHEET_COLUMNS
     sheet = Image.new("RGB", (SHEET_COLUMNS * THUMB[0], rows * THUMB[1]), "white")
@@ -188,8 +204,7 @@ def snapshot_sheet(result) -> Image.Image:
 
 
 def save_slide_assets(result, folder: Path) -> list:
-    """Save the search tree, the start picture and a video of each step under the names the slides use."""
-    (folder / "tamp-search.svg").write_text(tree_svg(result, short=True))
+    """Save the growth of the search tree, the start picture and a video of each step under the names the slides use."""
     growth = folder.resolve().parent.parent / "lib" / "tamp-growth.json"  # imported by a component
     growth.write_text(json.dumps(growth_data(result), ensure_ascii=False, separators=(",", ":")) + "\n")
     names = ["fridge-start.jpg"]
@@ -205,4 +220,4 @@ def save_slide_assets(result, folder: Path) -> list:
         names += [video, poster]
     snapshot_sheet(result).save(folder / "tamp-snaps.jpg", quality=82)
     names.append("tamp-snaps.jpg")
-    return ["tamp-search.svg", "../../lib/tamp-growth.json", *names]
+    return ["../../lib/tamp-growth.json", *names]

@@ -69,7 +69,7 @@ def pick(arm: Arm, cans, index: int, tries: int = 20):
     for _, pose in zip(range(tries), pregrasp_candidates(cans[index], cans, 200)):
         path = arm.reach(pose, cans)
         if path is None:
-            yield [PATH], None, []
+            yield [PATH], None, [Move(np.array([arm.home, arm.home]), cans, gripper_open=False)]
             continue
         q = arm.grasp(path[-1], pose, others)
         moves = None if q is None else [Move(path, cans, gripper_open=False), Move(np.array([path[-1], q]), cans)]
@@ -168,8 +168,14 @@ class Node:
                                 Move(np.array([q_place, front[-1]]), moved),  # let go and back off
                                 Move(front[::-1], moved, gripper_open=False),  # return home
                             ]
-                if moves is None:
-                    self.fail(marks)
+                if moves is None:  # keep how far it got with the can at this candidate place
+                    if front is None:
+                        tried = Move(np.array([arm.home, arm.home]), moved, gripper_open=False)
+                    elif marks[-1] != CARRY:
+                        tried = Move(front, moved, gripper_open=False)
+                    else:
+                        tried = Move(np.array([front[-1], q_place]), moved)
+                    self.fail(marks, [tried])
                     yield None
                 else:
                     yield self.child("state", marks, moves, cans=moved, remaining=later)

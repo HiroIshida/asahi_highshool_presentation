@@ -11,7 +11,7 @@ const seconds = record.seconds
 const rate = record.acceleration
 // the pictures are tiles of one sheet, in the order of record.snaps
 const sheet = '/assets/tamp-snaps.jpg'
-const tile = { width: 440, height: 302, columns: 10 }
+const tile = { width: 352, height: 242, columns: 10 }
 const rows = Math.ceil(record.snaps.length / tile.columns)
 const failuresBy = [0]
 for (const mark of record.failures) failuresBy.push(failuresBy[failuresBy.length - 1] + Number(mark))
@@ -30,8 +30,8 @@ const done = computed(() => time.value >= total)
 const snap = computed(() => {
   let index = 0
   while (index + 1 < record.snaps.length && record.snaps[index + 1][0] <= time.value) index++
-  const [, node, result] = record.snaps[index]
-  return { node: nodes[node], result,
+  const [attempt, node, result] = record.snaps[index]
+  return { attempt, node: nodes[node], result,
     view: `${(index % tile.columns) * tile.width} ${Math.floor(index / tile.columns) * tile.height} ${tile.width} ${tile.height}` }
 })
 const visible = computed(() => nodes.filter(n => n.born <= time.value).map(n => ({
@@ -77,13 +77,14 @@ function reset() {
           <circle v-else class="dot" :r="n.success || n.fresh ? 5 : 2.8" />
         </g>
       </template>
-      <circle v-if="time > 0" class="here" :cx="snap.node.px" :cy="snap.node.py" r="15" />
+      <circle v-if="time > 0 && !done" class="here" :cx="snap.node.px" :cy="snap.node.py" r="15" />
     </svg>
-    <div class="snapshot" :class="{ success: snap.result > 0, failure: snap.result < 0 }">
+    <div class="snapshot" :class="{ success: snap.result > 0, failure: snap.result < 0, solved: done }">
       <svg :viewBox="snap.view" role="img" aria-label="いま試している缶とロボットの腕">
         <image :href="assetUrl(sheet)" :width="tile.width * tile.columns" :height="tile.height * rows" />
       </svg>
-      <span v-if="snap.result">{{ snap.result > 0 ? '○' : '×' }}</span>
+      <b v-if="snap.attempt">{{ snap.attempt }}回目</b>
+      <span v-if="snap.result" :key="snap.attempt">{{ snap.result > 0 ? '○' : '×' }}</span>
     </div>
     <figcaption>
       <output>計算 {{ time }}回　失敗 {{ failuresBy[time] }}回</output>

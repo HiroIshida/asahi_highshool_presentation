@@ -22,7 +22,7 @@ Without opening a browser: `uv run planning-demo`.
 | `--seed` | 0 | random seed |
 | `--out` | `out/tree.svg` | where to save the search tree |
 | `--gif` | off | save `step_*.gif` and `solution.gif` next to the tree (needs EGL) |
-| `--slides DIR` | off | write the tree, growth record, pictures and videos used by the lecture slides |
+| `--slides DIR` | off | write the tree growth record, pictures and videos used by the lecture slides |
 | `--snapshot` | off | save `step_*.png` and `steps.png` next to the tree (needs EGL) |
 
 The first run downloads Python packages and the PR2 robot model. Up to three cans
@@ -36,8 +36,7 @@ seed is fixed, and path planning is limited by the number of collision checks, n
 It searches over which cans to move, in which order, and where to put them. All orders
 are in one tree: from each state it chooses the next can, so orders that start alike share
 that part.
-In the tree, a letter is the can chosen next (青 is the blue can). The figure for the
-slides (`--slides`) summarizes the branches away from the solution as numbers.
+In the tree, a letter is the can chosen next (青 is the blue can).
 Each branch is checked with three computations:
 
 | Mark in the tree | Computation |

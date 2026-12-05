@@ -119,15 +119,7 @@ x⁴ + 4 の因数分解を例に、行き詰まる手と先へ進む手を「�
 <SearchGrowth />
 ```
 
-`planning_demo` の探索の木が広がる様子を、上から下へのアニメーションで表示します。「再生」で30秒かけて1回だけ進み（最初はゆっくり、だんだん早回し）、ページを離れると止まります。左下には、いま伸びた節目で試したロボットの静止画を半透明で重ねます。印刷では完成した木を表示します。データ（`lib/tamp-growth.json` と `public/assets/tamp-snaps.jpg`）は `uv run planning-demo --slides ../public/assets` で作り直せます。
-
-## 記録した探索の木
-
-```md
-<SearchGraph />
-```
-
-`planning_demo` の探索の木（`public/assets/tamp-search.svg`）を、凡例と一緒に表示します。成功した道とその隣の選択を描き、ほかの枝は数でまとめた図です。`<SolutionSteps />` の動画と同じ実行から `uv run planning-demo --slides ../public/assets` で作り直せます。
+`planning_demo` の探索の木が広がる様子を、上から下へのアニメーションで表示します。「再生」で30秒かけて1回だけ進み（最初はゆっくり、だんだん早回し）、ページを離れると止まります。左下には、いま伸びた節目で試したロボットの静止画を半透明で重ね、扱っている缶を矢印で示します。印刷では完成した木を表示します。データ（`lib/tamp-growth.json` と `public/assets/tamp-snaps.jpg`）は `uv run planning-demo --slides ../public/assets` で作り直せます。
 
 ## 探索して得られた計画
 

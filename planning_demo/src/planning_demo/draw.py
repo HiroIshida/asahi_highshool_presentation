@@ -1,13 +1,9 @@
 """Draw the search tree as SVG: states are circles, every computation is a mark.
 
 A label is the can chosen to be handled next.
-
-The full tree has thousands of branches. The short form draws the way to the goal and the
-choices next to it, and writes how many branches of each kind there are instead of all of them.
 """
 import bisect
 import math
-from collections import Counter
 
 from .scene import NAMES
 from .search import BLUE, CARRY, GRASP, PATH
@@ -21,33 +17,6 @@ def _chain(marks, tail, on=False):
     for mark in reversed(marks):
         tail = (mark, "", [tail], on)
     return tail
-
-
-def _count_failures(node) -> int:
-    return sum(1 if isinstance(e, list) else _count_failures(e) for e in node.events)
-
-
-def _build_short(node, names, goal_path):
-    """Like _build, but count the branches that lead away from the way to the goal."""
-    near = node in goal_path or (node.kind == "reach" and node.parent in goal_path)
-    children, others, hidden = [], Counter(), Counter()
-    for event in node.events if near else []:
-        if isinstance(event, list):
-            continue
-        if event in goal_path or event.kind == "reach":
-            on = event in goal_path
-            children.append(_chain(event.via, _build_short(event, names, goal_path), on))
-        else:
-            others[tuple(event.via)] += 1
-            hidden[tuple(event.via)] += _count_failures(event)
-    for marks, count in others.items():
-        note = f"ほか{count}通り（失敗{hidden[marks]}回）"
-        children.append(_chain(marks, ("more", note, [], False)))
-    if near:
-        failed = Counter(tuple(e) for e in node.events if isinstance(e, list))
-        for marks, count in sorted(failed.items()):
-            children.append(_chain(marks, ("fails", f"{count}回", [], False)))
-    return _describe(node, names, children, goal_path)
 
 
 def _describe(node, names, children, goal_path):
@@ -72,17 +41,14 @@ def _build(node, names, goal_path):
     return _describe(node, names, children, goal_path)
 
 
-def _names(root, goal_path=None) -> dict:
-    """Number the states (and the moments with a can in the gripper) breadth first.
-
-    With goal_path, number only the ones on the way to the goal, which the short form draws.
-    """
+def _names(root) -> dict:
+    """Number the states (and the moments with a can in the gripper) breadth first."""
     names, queue, count = {}, [root], 0
     for node in queue:
         for event in node.events:
             if isinstance(event, list):
                 continue
-            if event.kind != "reach" and (goal_path is None or event in goal_path):
+            if event.kind != "reach":
                 count += 1
                 names[event] = count
             queue.append(event)
@@ -107,12 +73,6 @@ def _shape(kind, label, x, y, on) -> str:
     if kind == "start":
         return (f'<circle cx="{x}" cy="{y}" r="46" fill="white" stroke="{RED}" stroke-width="4"/>'
                 + _text(x, y + 11, "開始", 31, RED))
-    if kind == "fails":
-        return (f'<path d="M{x - 7} {y - 7}l14 14m0 -14l-14 14" stroke="{INK}" stroke-width="2.5"/>'
-                f'<text x="{x + 16}" y="{y + 11}" font-family="sans-serif" font-size="44" fill="{INK}">{label}</text>')
-    if kind == "more":
-        return (f'<circle cx="{x}" cy="{y}" r="13" fill="white" stroke="{INK}" stroke-width="1.5"/>'
-                f'<text x="{x + 22}" y="{y + 15}" font-family="sans-serif" font-size="42" fill="{INK}">{label}</text>')
     if kind == "reach":  # the chosen can
         return (f'<rect x="{x - 28}" y="{y - 20}" width="56" height="40" rx="20" fill="white" '
                 f'stroke="{color}" stroke-width="{3.5 if on else 1.5}"/>' + _text(x, y + 10, label, 28, color))
@@ -122,7 +82,7 @@ def _shape(kind, label, x, y, on) -> str:
             f'<tspan font-style="italic">s</tspan><tspan font-size="14" dy="4">{label}</tspan></text>')
 
 
-GROWTH_SECONDS, SNAP_EVERY = 30.0, 0.2  # length of the animation, and how often the picture changes
+GROWTH_SECONDS, SNAP_EVERY = 30.0, 0.1  # length of the animation, and how often the picture changes
 
 
 def _acceleration(total: int) -> float:
@@ -135,9 +95,10 @@ def _acceleration(total: int) -> float:
 
 
 def snapshot_times(result) -> list:
-    """The attempts (numbered from 1) whose picture the animation shows, starting slowly.
+    """The attempts (numbered from 1) whose picture the animation shows.
 
-    Attempts that found no path have no motion to take a picture of.
+    Every attempt has its picture while there are fewer than one per SNAP_EVERY; later, when
+    they come faster than that, the latest one at each change is shown.
     """
     total = len(result.history)
     k = _acceleration(total)
@@ -201,7 +162,7 @@ def growth_data(result) -> dict:
             "snaps": snaps, "nodes": nodes}
 
 
-def tree_svg(result, short: bool = False) -> str:
+def tree_svg(result) -> str:
     goal_path, node = set(), result.goal
     while node is not None:
         goal_path.add(node)
@@ -213,17 +174,14 @@ def tree_svg(result, short: bool = False) -> str:
         """Lay out a subtree with its top node at column x. Returns that node's position."""
         nonlocal bottom, right
         kind, label, children, on = tree
-        right = max(right, x + {"more": 470, "fails": 120}.get(kind, 0))  # room for the text
-        step = DX * 1.4 if kind == "start" else DX * 0.82 if short else DX
+        right = max(right, x)
+        step = DX * 1.4 if kind == "start" else DX
         points = [place(child, x + step) for child in children]
         if points:
             y = (points[0][1] + points[-1][1]) / 2
         else:
             y = bottom
-            if short:
-                bottom += 62
-            else:
-                bottom += DY if kind in (PATH, GRASP, CARRY, "fail") else 1.9 * DY
+            bottom += DY if kind in (PATH, GRASP, CARRY, "fail") else 1.9 * DY
         for (cx, cy), child in zip(points, children):
             hot = on and child[3]
             lines.append((hot, f'<line x1="{x}" y1="{y}" x2="{cx}" y2="{cy}" stroke="{RED if hot else INK}" '
@@ -231,11 +189,7 @@ def tree_svg(result, short: bool = False) -> str:
         shapes.append(_shape(kind, label, x, y, on))
         return x, y
 
-    if short:
-        tree = _build_short(result.root, _names(result.root, goal_path), goal_path)
-    else:
-        tree = _build(result.root, _names(result.root), goal_path)
-    place(tree, START)
+    place(_build(result.root, _names(result.root), goal_path), START)
     body = "".join(line for _, line in sorted(lines, key=lambda item: item[0])) + "".join(shapes)
     width, height = right + 40, max(bottom + 10, 120)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width:.0f}" height="{height:.0f}" '
