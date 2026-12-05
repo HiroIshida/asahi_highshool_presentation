@@ -1,8 +1,8 @@
-import { seededRandom } from './rrt.ts'
-
 /** A two-joint arm, and the map of its joint angles (degrees). Lengths are in drawing units. */
 export type Pose = [number, number]
 export interface PoseNode { pose: Pose; parent: number }
+/** One round of RRT: a random point, the closest node, and the short edge towards the point. */
+export interface Trial { target: Pose; parent: number; next: Pose; added: boolean }
 
 export const links = [110, 90] as const
 export const thickness = 9
@@ -40,13 +40,28 @@ function distance(p: { x: number; y: number }, a: { x: number; y: number }, b: {
   return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy)
 }
 
-export function collides(pose: Pose) {
+/** The obstacle (its number) that the arm or the hand touches at a posture, or -1. */
+export function hitObstacle(pose: Pose) {
   const { elbow, hand } = joints(pose)
   const base = { x: 0, y: 0 }
   const tool = gripperPoints(pose)
-  return obstacles.some(o => Math.min(distance(o, base, elbow), distance(o, elbow, hand)) < o.r + thickness
+  return obstacles.findIndex(o => Math.min(distance(o, base, elbow), distance(o, elbow, hand)) < o.r + thickness
     || tool.slice(1).some((p, i) => distance(o, tool[i]!, p) < o.r + gripper.thickness))
 }
+
+export const collides = (pose: Pose) => hitObstacle(pose) >= 0
+
+/** The map divided into cells: for each column of joint 1, the blocked cells and their obstacle. */
+export const cell = 3
+export const columns = Array.from({ length: 2 * limits[0] / cell }, (_, i) => {
+  const a = -limits[0] + i * cell
+  const blocked: { b: number; obstacle: number }[] = []
+  for (let b = -limits[1]; b < limits[1]; b += cell) {
+    const obstacle = hitObstacle([a + cell / 2, b + cell / 2])
+    if (obstacle >= 0) blocked.push({ b, obstacle })
+  }
+  return { a, blocked }
+})
 
 /** Checks the points along a straight move on the map, at most one degree apart. */
 export function isMotionFree(a: Pose, b: Pose) {
@@ -57,10 +72,21 @@ export function isMotionFree(a: Pose, b: Pose) {
   return true
 }
 
+export function seededRandom(seed: number) {
+  let state = seed >>> 0
+  return () => {
+    state = (state + 0x6D2B79F5) >>> 0
+    let t = Math.imul(state ^ (state >>> 15), 1 | state)
+    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
 /** RRT on the map of joint angles, seeded so that every rehearsal draws the same tree. */
 export function growPoseTree(seed: number, maxNodes = 3000, step = 30) {
   const random = seededRandom(seed)
   const nodes: PoseNode[] = [{ pose: start, parent: -1 }]
+  const trials: Trial[] = []
   for (let attempt = 0; attempt < maxNodes * 10 && nodes.length < maxNodes; attempt++) {
     const target: Pose = random() < 0.05 ? goal : [(random() * 2 - 1) * limits[0], (random() * 2 - 1) * limits[1]]
     let parent = 0
@@ -73,12 +99,14 @@ export function growPoseTree(seed: number, maxNodes = 3000, step = 30) {
     const from = nodes[parent]!.pose
     const ratio = Math.min(1, step / nearest)
     const next: Pose = [from[0] + (target[0] - from[0]) * ratio, from[1] + (target[1] - from[1]) * ratio]
-    if (!isMotionFree(from, next)) continue
+    const added = isMotionFree(from, next)
+    trials.push({ target, parent, next, added })
+    if (!added) continue
     nodes.push({ pose: next, parent })
     if (Math.hypot(goal[0] - next[0], goal[1] - next[1]) <= step && isMotionFree(next, goal)) {
       nodes.push({ pose: goal, parent: nodes.length - 1 })
-      return { nodes, reached: true }
+      return { nodes, trials, reached: true }
     }
   }
-  return { nodes, reached: false }
+  return { nodes, trials, reached: false }
 }

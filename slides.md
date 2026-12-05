@@ -98,45 +98,49 @@ src: ./slides/23-configuration-3.md
 ---
 
 ---
-src: ./slides/24-rrt.md
+src: ./slides/24-map-paint.md
 ---
 
 ---
-src: ./slides/25-arm-map.md
+src: ./slides/25-rrt-steps.md
 ---
 
 ---
-src: ./slides/26-planning-results.md
+src: ./slides/26-arm-map.md
 ---
 
 ---
-src: ./slides/27-research.md
+src: ./slides/27-planning-results.md
 ---
 
 ---
-src: ./slides/28-recognition.md
+src: ./slides/28-research.md
 ---
 
 ---
-src: ./slides/29-combination.md
+src: ./slides/29-recognition.md
 ---
 
 ---
-src: ./slides/30-limits.md
+src: ./slides/30-combination.md
 ---
 
 ---
-src: ./slides/31-tshirt.md
+src: ./slides/31-limits.md
 ---
 
 ---
-src: ./slides/32-agentic.md
+src: ./slides/32-tshirt.md
 ---
 
 ---
-src: ./slides/33-imitation.md
+src: ./slides/33-agentic.md
 ---
 
 ---
-src: ./slides/34-vla.md
+src: ./slides/34-imitation.md
+---
+
+---
+src: ./slides/35-vla.md
 ---

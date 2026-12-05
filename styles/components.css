@@ -24,15 +24,13 @@
 .pendulum-support, .pendulum-rod { stroke: var(--beamer-navy); stroke-width: 5; }
 .pendulum-bob { fill: var(--beamer-blue); }
 .simulation-time { fill: var(--beamer-text); font-size: 30px; }
-.random-tree { width: 100%; min-height: 0; }
 .arm-configuration { display: flex; align-items: center; gap: 30px; width: 100%; min-height: 0; margin: 0; }
 .arm-configuration .sliders { display: flex; flex-direction: column; gap: 36px; width: 330px; font-size: 40px; }
 .arm-configuration .sliders output { font-variant-numeric: tabular-nums; }
 .arm-configuration .sliders input { display: block; width: 100%; height: 40px; margin-top: 6px; accent-color: var(--beamer-blue); }
 .arm-configuration svg { display: block; width: 520px; height: 520px; }
 .arm-configuration svg.arm { overflow: visible; }
-.random-tree svg { display: block; width: 100%; height: 400px; }
-.arm-configuration text, .random-tree text { fill: var(--beamer-text); font-size: 36px; }
+.arm-configuration text { fill: var(--beamer-text); font-size: 36px; }
 .arm-base { stroke: var(--beamer-navy); stroke-width: 6; }
 .arm-link { fill: none; stroke: var(--beamer-blue); stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; }
 .arm-joint { fill: var(--beamer-navy); }
@@ -42,11 +40,7 @@
 .arm-gripper { fill: none; stroke: var(--beamer-navy); stroke-width: 9; stroke-linejoin: miter; }
 .space-frame { fill: var(--beamer-tint); stroke: var(--beamer-line); stroke-width: 2; }
 .space-axis { stroke: var(--beamer-muted); stroke-width: 1.5; }
-.space-point, .tree-start { fill: var(--beamer-navy); }
-.tree-obstacle { fill: var(--beamer-muted); }
-.tree-branches { fill: none; stroke: var(--beamer-blue); stroke-width: 2; }
-.tree-route { fill: none; stroke: var(--beamer-alert); stroke-width: 8; stroke-linejoin: round; }
-.tree-goal { fill: var(--beamer-alert); }
+.space-point { fill: var(--beamer-navy); }
 .go-tree { width: 100%; min-height: 0; }
 .go-tree svg { display: block; width: 100%; height: 500px; }
 .go-tree text { fill: var(--beamer-text); font-size: 36px; }
@@ -124,38 +118,6 @@
 .search-growth .snapshot b { position: absolute; left: 10px; top: 4px; font-size: 32px; color: var(--plate-ink); }
 @keyframes snapshot-mark { from { transform: scale(1.5); } to { transform: scale(1); } }
 .search-growth .interactive-controls button { padding-block: 4px; }
-.arm-map { --arm-goal: #148c46; display: flex; gap: 32px; width: 100%; min-height: 0; margin: 0; }
-.arm-map .panel > span { display: block; margin-bottom: 10px; font-size: 40px; text-align: center; }
-.arm-map .workspace { display: block; width: 480px; height: 520px; }
-.arm-map .map { display: block; width: 624px; height: 520px; cursor: crosshair; touch-action: none; user-select: none; }
-.arm-map .frame { fill: white; stroke: var(--beamer-navy); stroke-width: 1.5; }
-.arm-map .blocked { fill: var(--beamer-alert); fill-opacity: .75; }
-.arm-map .ghost, .arm-map .link { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.arm-map .ghost { stroke-width: 6; stroke-dasharray: 2 12; }
-.arm-map .ghost.start { stroke: var(--beamer-navy); }
-.arm-map .ghost.goal { stroke: var(--arm-goal); }
-.arm-map .ghost.hand { stroke-dasharray: none; stroke-width: 3; }
-.arm-map .link { stroke: var(--beamer-blue); }
-.arm-map .tool { fill: none; stroke: var(--beamer-navy); stroke-linejoin: miter; }
-.arm-map .tool.hit { stroke: var(--beamer-alert); }
-.arm-map .workspace text { font-size: 30px; font-weight: 700; text-anchor: middle; stroke: none; }
-.arm-map .workspace text.start { fill: var(--beamer-navy); }
-.arm-map .workspace text.goal { fill: var(--arm-goal); }
-.arm-map .link.hit { stroke: var(--beamer-alert); }
-.arm-map .joint { fill: var(--beamer-navy); }
-.arm-map .branches { fill: none; stroke: var(--beamer-muted); stroke-width: .8; }
-.arm-map .route { fill: none; stroke: var(--beamer-blue); stroke-width: 3.5; stroke-linejoin: round; }
-.arm-map .end.start { fill: var(--beamer-navy); }
-.arm-map .end.goal { fill: var(--arm-goal); }
-.arm-map .now { fill: var(--beamer-blue); stroke: white; stroke-width: 2.5; }
-.arm-map .now.hit { fill: var(--beamer-alert); }
-.arm-map text { fill: var(--beamer-text); font-size: 17px; paint-order: stroke; stroke: white; stroke-width: 3px; }
-.arm-map figcaption { flex: 1; display: flex; flex-direction: column; justify-content: center; font-size: 40px; }
-.arm-map figcaption p { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; }
-.arm-map figcaption i { width: 30px; height: 30px; border-radius: 50%; background: var(--beamer-navy); }
-.arm-map figcaption i.goal { background: var(--arm-goal); }
-.arm-map figcaption i.blocked { border-radius: 0; background: var(--beamer-alert); opacity: .75; }
-.arm-map figcaption .interactive-controls { flex-direction: column; align-items: stretch; margin-top: 30px; }
 .branch-plan { --plate-ink: #33271b; --plate-new: #1677c8; display: flex; align-items: center; gap: 28px; width: 100%; min-height: 0; margin: 0; }
 .branch-plan .panel > span { display: block; margin-top: 10px; font-size: var(--beamer-body); text-align: center; }
 .branch-plan svg { display: block; width: 580px; height: 520px; }
@@ -176,3 +138,57 @@
 .space-floor { fill: var(--beamer-tint); }
 .space-box { fill: none; stroke: var(--beamer-line); stroke-width: 1.5; }
 .space-guide { fill: none; stroke: var(--beamer-blue); stroke-width: 3; stroke-dasharray: 8 7; }
+/* the three slides about the map of joint angles */
+.angle-lesson { --arm-goal: #148c46; --obstacle0: #b4504f; --obstacle1: #7a5aa6; display: flex; gap: 32px; width: 100%; min-height: 0; margin: 0; }
+.angle-lesson .panel > span { display: block; margin-bottom: 10px; font-size: 40px; text-align: center; }
+.angle-lesson .arm-view { display: block; width: 480px; height: 520px; }
+.angle-lesson .angle-map { display: block; width: 624px; height: 520px; overflow: visible; touch-action: none; user-select: none; }
+.arm-map .angle-map { cursor: crosshair; }
+.rrt-steps .angle-map { width: 708px; height: 590px; }
+.angle-lesson .frame { fill: white; stroke: var(--beamer-navy); stroke-width: 1.5; }
+.angle-lesson .obstacle0 { fill: var(--obstacle0); background: var(--obstacle0); }
+.angle-lesson .obstacle1 { fill: var(--obstacle1); background: var(--obstacle1); }
+.angle-lesson .obstacle.touched { stroke: var(--beamer-text); stroke-width: 6; }
+.angle-lesson .ghost { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 6; stroke-dasharray: 2 12; }
+.angle-lesson .ghost.hand { stroke-width: 3; stroke-dasharray: none; }
+.angle-lesson .start .ghost { stroke: var(--beamer-navy); }
+.angle-lesson .goal .ghost { stroke: var(--arm-goal); }
+.angle-lesson .arm-view text { font-size: 30px; font-weight: 700; text-anchor: middle; fill: var(--beamer-navy); }
+.angle-lesson .arm-view .goal text { fill: var(--arm-goal); }
+.angle-lesson .link { fill: none; stroke: var(--beamer-blue); stroke-linecap: round; stroke-linejoin: round; }
+.angle-lesson .tool { fill: none; stroke: var(--beamer-navy); stroke-linejoin: miter; }
+.angle-lesson .hit0 { stroke: var(--obstacle0); }
+.angle-lesson .hit1 { stroke: var(--obstacle1); }
+.angle-lesson .joint { fill: var(--beamer-navy); }
+.angle-lesson .angle-map text { fill: var(--beamer-text); font-size: 17px; paint-order: stroke; stroke: white; stroke-width: 3px; }
+.angle-lesson .end.start { fill: var(--beamer-navy); }
+.angle-lesson .end.goal { fill: var(--arm-goal); }
+.angle-lesson .now { fill: none; stroke: var(--beamer-blue); stroke-width: 4; }
+.arm-map .now { fill: var(--beamer-blue); stroke: white; stroke-width: 2.5; }
+.angle-lesson .cursor { fill: var(--beamer-blue); fill-opacity: .35; }
+.angle-lesson .tried { stroke: var(--beamer-navy); stroke-width: 2; }
+.angle-lesson .tried.free { fill: white; }
+.angle-lesson .branches { fill: none; stroke: var(--beamer-muted); stroke-width: 1.4; }
+.angle-lesson .route { fill: none; stroke: var(--beamer-blue); stroke-width: 3.5; stroke-linejoin: round; }
+.angle-lesson .reach { fill: none; stroke: #c46a00; stroke-width: 1.8; stroke-dasharray: 5 4; }
+.angle-lesson .candidate { fill: none; stroke: #c46a00; stroke-width: 4.5; stroke-linecap: round; }
+.angle-lesson .candidate.rejected { stroke-dasharray: 3 6; }
+.angle-lesson .sample { fill: white; stroke: #c46a00; stroke-width: 3.5; }
+.angle-lesson .nearest { fill: #c46a00; }
+.angle-lesson .cross { fill: none; stroke: var(--beamer-alert); stroke-width: 4; }
+.angle-lesson figcaption { flex: 1; display: flex; flex-direction: column; justify-content: center; font-size: 40px; }
+.angle-lesson figcaption p { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+.angle-lesson figcaption i { width: 28px; height: 28px; border-radius: 50%; }
+.angle-lesson figcaption i.start { background: var(--beamer-navy); }
+.angle-lesson figcaption i.goal { background: var(--arm-goal); }
+.angle-lesson figcaption i.obstacle0 + i.obstacle1 { margin-left: -6px; }
+.angle-lesson figcaption output { display: block; min-height: 3em; line-height: 1.5; }
+.angle-lesson figcaption output span { white-space: pre-line; }
+.angle-lesson figcaption ol { margin: 0 0 12px; padding-left: 1.4em; list-style: decimal; line-height: 1.8; }
+.angle-lesson figcaption li { margin: 0; }
+.angle-lesson figcaption li.current { color: #9a5200; font-weight: 700; }
+.rrt-steps figcaption output { min-height: 1.5em; color: var(--beamer-alert); }
+.angle-lesson.rrt-steps figcaption .interactive-controls { flex-direction: row; }
+.rrt-steps .interactive-controls button { flex: 1; }
+.angle-lesson figcaption .interactive-controls { flex-direction: column; align-items: stretch; gap: 16px; margin-top: 20px; }
+.angle-lesson button:disabled { opacity: .4; }
