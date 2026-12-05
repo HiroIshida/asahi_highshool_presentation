@@ -1,0 +1,83 @@
+diff --git a/mujoco_warp/_src/collision_sdf.py b/mujoco_warp/_src/collision_sdf.py
+index e3504f2..ac6cf01 100644
+--- a/mujoco_warp/_src/collision_sdf.py
++++ b/mujoco_warp/_src/collision_sdf.py
+@@ -24,6 +24,7 @@ from mujoco_warp._src.collision_core import write_contact
+ from mujoco_warp._src.math import make_frame
+ from mujoco_warp._src.ray import ray_mesh
+ from mujoco_warp._src.types import MJ_MINVAL
++from mujoco_warp._src.types import BroadphaseType
+ from mujoco_warp._src.types import Data
+ from mujoco_warp._src.types import GeomType
+ from mujoco_warp._src.types import Model
+@@ -1005,9 +1006,19 @@ def _sdf_narrowphase(
+ 
+ @event_scope
+ def sdf_narrowphase(m: Model, d: Data, ctx: CollisionContext):
++  # A candidate geometry pair can produce many contacts. Contact-buffer capacity
++  # therefore greatly overestimates the number of pairs (especially for SDFs).
++  # NXN emits at most one candidate for each prefiltered pair in each world.
++  # Use this static bound so capture remains asynchronous and graph-compatible.
++  max_pairs = d.naconmax
++  if m.opt.broadphase == BroadphaseType.NXN:
++    max_pairs = min(max_pairs, d.nworld * m.nxn_geom_pair_filtered.shape[0])
++  if max_pairs == 0:
++    return
+   wp.launch(
+     _sdf_narrowphase,
+-    dim=(m.opt.sdf_initpoints, d.naconmax),
++    dim=(m.opt.sdf_initpoints, max_pairs),
++    block_dim=m.block_dim.sdf_narrowphase,
+     inputs=[
+       m.nmeshface,
+       m.oct_child,
+diff --git a/mujoco_warp/_src/smooth.py b/mujoco_warp/_src/smooth.py
+index 55ba1bc..bc127de 100644
+--- a/mujoco_warp/_src/smooth.py
++++ b/mujoco_warp/_src/smooth.py
+@@ -3082,7 +3082,7 @@ def _factor_solve_i_dense(
+         dim=(d.nworld, tile.adr.size),
+         inputs=[M, y, tile.adr],
+         outputs=[x, L],
+-        block_dim=64,
++        block_dim=max(m.block_dim.batched_cholesky, 64 if tile.size > 32 else 32),
+       )
+     else:
+       wp.launch_tiled(
+diff --git a/mujoco_warp/_src/solver.py b/mujoco_warp/_src/solver.py
+index 92caca4..a7b9e51 100644
+--- a/mujoco_warp/_src/solver.py
++++ b/mujoco_warp/_src/solver.py
+@@ -2914,7 +2914,7 @@ def _cholesky_factorize_solve(m: types.Model, d: types.Data, ctx: SolverContext,
+       dim=d.nworld,
+       inputs=[ctx.grad, ctx.h, ctx.done],
+       outputs=[ctx.Mgrad],
+-      block_dim=64,
++      block_dim=max(m.block_dim.batched_cholesky, 64 if m.nv > 32 else 32),
+     )
+   elif m.nv <= _BLOCK_CHOLESKY_DIM:
+     wp.launch_tiled(
+diff --git a/mujoco_warp/_src/types.py b/mujoco_warp/_src/types.py
+index 771d0f1..07777c2 100644
+--- a/mujoco_warp/_src/types.py
++++ b/mujoco_warp/_src/types.py
+@@ -50,6 +50,8 @@ class BlockDim:
+ 
+   Attributes:
+     segmented_sort: segmented sort block dimension (collision_driver)
++    sdf_narrowphase: SDF narrowphase block dimension (collision_sdf)
++    batched_cholesky: cooperative Cholesky block dimension (smooth and solver)
+     euler_dense: Euler dense block dimension (forward)
+     actuator_velocity: actuator velocity block dimension (forward)
+     ray: ray block dimension (ray)
+@@ -70,6 +72,10 @@ class BlockDim:
+ 
+   # collision_driver
+   segmented_sort: int = 128
++  # collision_sdf
++  sdf_narrowphase: int = 256
++  # smooth and solver
++  batched_cholesky: int = 64
+   # forward
+   euler_dense: int = 32
+   actuator_velocity: int = 32

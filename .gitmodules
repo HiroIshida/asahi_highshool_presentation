@@ -1,0 +1,10 @@
+[submodule "nut_rl/third_party/warp"]
+	path = nut_rl/third_party/warp
+	url = https://github.com/AMD-Ecosystem/warp.git
+	shallow = true
+	ignore = dirty
+[submodule "nut_rl/third_party/mujoco_warp"]
+	path = nut_rl/third_party/mujoco_warp
+	url = https://github.com/AMD-Ecosystem/mujoco_warp.git
+	shallow = true
+	ignore = dirty

@@ -1,0 +1,337 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index ffa63fb..631da13 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -14,6 +14,8 @@
+   `(const char* arch)`. On HIP, callers pass `arch=0` and `arch_suffix="gfx???"`.
+ - `warp/tests/test_fem.py` was removed upstream; AMD's HIP-skip filter for `test_capturability` and
+   `test_integrate_high_order` is ported to `warp/tests/fem/test_fem_integrate.py`.
++- Fix tile reductions and scans on wave32 Radeon GPUs, and use the portable FP32
++  tile matrix-product implementation when CDNA MFMA instructions are unavailable.
+ 
+ ## [1.13.0] - 2026-05-04
+ 
+diff --git a/warp/native/tile.h b/warp/native/tile.h
+index 39b8ed0..c422ab9 100644
+--- a/warp/native/tile.h
++++ b/warp/native/tile.h
+@@ -95,7 +95,8 @@ template <> struct wp_is_null_func<int> {
+     static constexpr bool value = true;
+ };
+ 
+-#if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__) || defined(__CUDACC_RTC__) || (defined(__clang__) && defined(__CUDA__))
++#if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__) || defined(__CUDACC_RTC__)                               \
++    || (defined(__clang__) && defined(__CUDA__))
+ #define WP_TILE_THREAD_IDX threadIdx.x
+ #else
+ #define WP_TILE_THREAD_IDX 0
+@@ -4479,7 +4480,10 @@ inline CUDA_CALLABLE void adj_tile_bit_xor_inplace(TileA& a, TileB& b, AdjTileA&
+ }
+ 
+ 
+-template <typename Tile> inline CUDA_CALLABLE typename Tile::Type tile_extract(Tile& t, int i) { return t.extract(tile_coord(i)); }
++template <typename Tile> inline CUDA_CALLABLE typename Tile::Type tile_extract(Tile& t, int i)
++{
++    return t.extract(tile_coord(i));
++}
+ template <typename Tile> inline CUDA_CALLABLE auto tile_extract(Tile& t, int i, int j)
+ {
+     if constexpr (is_vector<typename Tile::Type>::value) {
+@@ -4547,7 +4551,8 @@ inline CUDA_CALLABLE void adj_tile_extract(Tile& t, int i, int j, AdjTile& adj_t
+     }
+ }
+ template <typename Tile, typename AdjTile, typename AdjType>
+-inline CUDA_CALLABLE void adj_tile_extract(Tile& t, int i, int j, int k, AdjTile& adj_t, int adj_i, int adj_j, int adj_k, AdjType adj_ret)
++inline CUDA_CALLABLE void
++adj_tile_extract(Tile& t, int i, int j, int k, AdjTile& adj_t, int adj_i, int adj_j, int adj_k, AdjType adj_ret)
+ {
+     if constexpr (is_vector<typename Tile::Type>::value) {
+         typename Tile::Type vector_adj {};
+@@ -5052,11 +5057,13 @@ template <typename Tile> inline CUDA_CALLABLE void tile_add_inplace(Tile& t, int
+ {
+     t.add_inplace(tile_coord(i, j), value);
+ }
+-template <typename Tile> inline CUDA_CALLABLE void tile_add_inplace(Tile& t, int i, int j, int k, typename Tile::Type value)
++template <typename Tile>
++inline CUDA_CALLABLE void tile_add_inplace(Tile& t, int i, int j, int k, typename Tile::Type value)
+ {
+     t.add_inplace(tile_coord(i, j, k), value);
+ }
+-template <typename Tile> inline CUDA_CALLABLE void tile_add_inplace(Tile& t, int i, int j, int k, int l, typename Tile::Type value)
++template <typename Tile>
++inline CUDA_CALLABLE void tile_add_inplace(Tile& t, int i, int j, int k, int l, typename Tile::Type value)
+ {
+     t.add_inplace(tile_coord(i, j, k, l), value);
+ }
+@@ -5069,11 +5076,13 @@ template <typename Tile> inline CUDA_CALLABLE void tile_sub_inplace(Tile& t, int
+ {
+     t.sub_inplace(tile_coord(i, j), value);
+ }
+-template <typename Tile> inline CUDA_CALLABLE void tile_sub_inplace(Tile& t, int i, int j, int k, typename Tile::Type value)
++template <typename Tile>
++inline CUDA_CALLABLE void tile_sub_inplace(Tile& t, int i, int j, int k, typename Tile::Type value)
+ {
+     t.sub_inplace(tile_coord(i, j, k), value);
+ }
+-template <typename Tile> inline CUDA_CALLABLE void tile_sub_inplace(Tile& t, int i, int j, int k, int l, typename Tile::Type value)
++template <typename Tile>
++inline CUDA_CALLABLE void tile_sub_inplace(Tile& t, int i, int j, int k, int l, typename Tile::Type value)
+ {
+     t.sub_inplace(tile_coord(i, j, k, l), value);
+ }
+@@ -5082,15 +5091,18 @@ template <typename Tile> inline CUDA_CALLABLE void tile_bit_and_inplace(Tile& t,
+ {
+     t.bit_and_inplace(tile_coord(i), value);
+ }
+-template <typename Tile> inline CUDA_CALLABLE void tile_bit_and_inplace(Tile& t, int i, int j, typename Tile::Type value)
++template <typename Tile>
++inline CUDA_CALLABLE void tile_bit_and_inplace(Tile& t, int i, int j, typename Tile::Type value)
+ {
+     t.bit_and_inplace(tile_coord(i, j), value);
+ }
+-template <typename Tile> inline CUDA_CALLABLE void tile_bit_and_inplace(Tile& t, int i, int j, int k, typename Tile::Type value)
++template <typename Tile>
++inline CUDA_CALLABLE void tile_bit_and_inplace(Tile& t, int i, int j, int k, typename Tile::Type value)
+ {
+     t.bit_and_inplace(tile_coord(i, j, k), value);
+ }
+-template <typename Tile> inline CUDA_CALLABLE void tile_bit_and_inplace(Tile& t, int i, int j, int k, int l, typename Tile::Type value)
++template <typename Tile>
++inline CUDA_CALLABLE void tile_bit_and_inplace(Tile& t, int i, int j, int k, int l, typename Tile::Type value)
+ {
+     t.bit_and_inplace(tile_coord(i, j, k, l), value);
+ }
+@@ -5103,11 +5115,13 @@ template <typename Tile> inline CUDA_CALLABLE void tile_bit_or_inplace(Tile& t,
+ {
+     t.bit_or_inplace(tile_coord(i, j), value);
+ }
+-template <typename Tile> inline CUDA_CALLABLE void tile_bit_or_inplace(Tile& t, int i, int j, int k, typename Tile::Type value)
++template <typename Tile>
++inline CUDA_CALLABLE void tile_bit_or_inplace(Tile& t, int i, int j, int k, typename Tile::Type value)
+ {
+     t.bit_or_inplace(tile_coord(i, j, k), value);
+ }
+-template <typename Tile> inline CUDA_CALLABLE void tile_bit_or_inplace(Tile& t, int i, int j, int k, int l, typename Tile::Type value)
++template <typename Tile>
++inline CUDA_CALLABLE void tile_bit_or_inplace(Tile& t, int i, int j, int k, int l, typename Tile::Type value)
+ {
+     t.bit_or_inplace(tile_coord(i, j, k, l), value);
+ }
+@@ -5116,15 +5130,18 @@ template <typename Tile> inline CUDA_CALLABLE void tile_bit_xor_inplace(Tile& t,
+ {
+     t.bit_xor_inplace(tile_coord(i), value);
+ }
+-template <typename Tile> inline CUDA_CALLABLE void tile_bit_xor_inplace(Tile& t, int i, int j, typename Tile::Type value)
++template <typename Tile>
++inline CUDA_CALLABLE void tile_bit_xor_inplace(Tile& t, int i, int j, typename Tile::Type value)
+ {
+     t.bit_xor_inplace(tile_coord(i, j), value);
+ }
+-template <typename Tile> inline CUDA_CALLABLE void tile_bit_xor_inplace(Tile& t, int i, int j, int k, typename Tile::Type value)
++template <typename Tile>
++inline CUDA_CALLABLE void tile_bit_xor_inplace(Tile& t, int i, int j, int k, typename Tile::Type value)
+ {
+     t.bit_xor_inplace(tile_coord(i, j, k), value);
+ }
+-template <typename Tile> inline CUDA_CALLABLE void tile_bit_xor_inplace(Tile& t, int i, int j, int k, int l, typename Tile::Type value)
++template <typename Tile>
++inline CUDA_CALLABLE void tile_bit_xor_inplace(Tile& t, int i, int j, int k, int l, typename Tile::Type value)
+ {
+     t.bit_xor_inplace(tile_coord(i, j, k, l), value);
+ }
+@@ -5432,10 +5449,14 @@ template <int PartitionM, int PartitionN, typename Tile> struct partition_t {
+     int shape[2];
+ };
+ 
+-template <typename Partition> inline CUDA_CALLABLE int partition_size(const Partition& part) { return part.shape[0] * part.shape[1]; }
++template <typename Partition> inline CUDA_CALLABLE int partition_size(const Partition& part)
++{
++    return part.shape[0] * part.shape[1];
++}
+ 
+ // returns the x, y coordinates of a tile given a linear index
+-template <typename Partition> inline CUDA_CALLABLE void partition_coord(const Partition& part, const int t, int& i, int& j)
++template <typename Partition>
++inline CUDA_CALLABLE void partition_coord(const Partition& part, const int t, int& i, int& j)
+ {
+     i = t / part.shape[1];
+     j = t % part.shape[1];
+@@ -5589,13 +5610,14 @@ inline CUDA_CALLABLE void scalar_matmul(const StorageA& A, const StorageB& B, St
+ 
+     // AMD rocWMMA fast path: MFMA_F32_16x16x4 for 16x16 FP32 tiles
+     // Equivalent to WP_ENABLE_MATHDX / cuBLASDx path on NVIDIA
+-#if defined(WP_ENABLE_ROCWMMA)
+-    if constexpr (M == 16 && N == 16 && K % 4 == 0 &&
+-                  sa1 == 1 && sb1 == 1 && sc1 == 1 &&  // require unit column strides
+-                  sizeof(ElemA) == 4 && sizeof(ElemB) == 4 && sizeof(ElemC) == 4) {
+-        rocwmma::fragment<rocwmma::matrix_a,    16, 16, 4, float, rocwmma::row_major> a_frag;
+-        rocwmma::fragment<rocwmma::matrix_b,    16, 16, 4, float, rocwmma::row_major> b_frag;
+-        rocwmma::fragment<rocwmma::accumulator, 16, 16, 4, float>                     c_frag;
++#if defined(WP_ENABLE_ROCWMMA) && defined(__GFX9__)
++    if constexpr (
++        M == 16 && N == 16 && K % 4 == 0 && sa1 == 1 && sb1 == 1 && sc1 == 1 &&  // require unit column strides
++        sizeof(ElemA) == 4 && sizeof(ElemB) == 4 && sizeof(ElemC) == 4
++    ) {
++        rocwmma::fragment<rocwmma::matrix_a, 16, 16, 4, float, rocwmma::row_major> a_frag;
++        rocwmma::fragment<rocwmma::matrix_b, 16, 16, 4, float, rocwmma::row_major> b_frag;
++        rocwmma::fragment<rocwmma::accumulator, 16, 16, 4, float> c_frag;
+         // Correct GEMM: C_out = alpha * A@B + beta * C_in
+         // Implementation: always start c_frag=0, accumulate A@B via mma_sync,
+         // then apply alpha and beta element-wise AFTER the K-loop.
+@@ -5605,13 +5627,15 @@ inline CUDA_CALLABLE void scalar_matmul(const StorageA& A, const StorageB& B, St
+         // mma_sync does c += a*b, so if c=beta*C_in first, then alpha is applied
+         // to the whole accumulator: alpha*(A@B + beta*C_in) != alpha*A@B + beta*C_in.
+         // rocWMMA 16x16 REQUIRES exactly 64 threads per block (one full warp).
+-        // Warp always uses WP_TILE_BLOCK_DIM=64 for HIP, but assert to be safe.
+-        static_assert(WP_TILE_BLOCK_DIM == 64,
++        // The CDNA fragment layout requires one complete 64-lane wavefront.
++        static_assert(
++            WP_TILE_BLOCK_DIM == 64,
+             "rocWMMA MFMA_F32_16x16x4 requires exactly 64 threads; "
+-            "set block_dim=64 when launching tile kernels on AMD.");
++            "set block_dim=64 when launching tile kernels on AMD."
++        );
+         rocwmma::fill_fragment(c_frag, 0.0f);
+         for (int k = 0; k < K; k += 4) {
+-            rocwmma::load_matrix_sync(a_frag, a_ptr + k,       sa0, rocwmma::mem_row_major);
++            rocwmma::load_matrix_sync(a_frag, a_ptr + k, sa0, rocwmma::mem_row_major);
+             rocwmma::load_matrix_sync(b_frag, b_ptr + k * sb0, sb0, rocwmma::mem_row_major);
+             rocwmma::mma_sync(c_frag, a_frag, b_frag, c_frag);
+         }
+@@ -5625,7 +5649,8 @@ inline CUDA_CALLABLE void scalar_matmul(const StorageA& A, const StorageB& B, St
+                 rocwmma::store_matrix_sync(c_ptr, c_frag, sc0, rocwmma::mem_row_major);
+             } else {
+                 WP_PRAGMA_UNROLL
+-                for (int i = 0; i < (int)c_frag.num_elements; i++) c_frag.x[i] *= float(alpha_val);
++                for (int i = 0; i < (int)c_frag.num_elements; i++)
++                    c_frag.x[i] *= float(alpha_val);
+                 rocwmma::store_matrix_sync(c_ptr, c_frag, sc0, rocwmma::mem_row_major);
+             }
+         } else {
+@@ -5641,7 +5666,8 @@ inline CUDA_CALLABLE void scalar_matmul(const StorageA& A, const StorageB& B, St
+                 // No C_in contribution needed
+                 if (alpha_val != T(1)) {
+                     WP_PRAGMA_UNROLL
+-                    for (int i = 0; i < (int)c_frag.num_elements; i++) c_frag.x[i] *= float(alpha_val);
++                    for (int i = 0; i < (int)c_frag.num_elements; i++)
++                        c_frag.x[i] *= float(alpha_val);
+                 }
+                 rocwmma::store_matrix_sync(c_ptr, c_frag, sc0, rocwmma::mem_row_major);
+             } else {
+diff --git a/warp/native/tile_reduce.h b/warp/native/tile_reduce.h
+index e763a44..ec05e81 100644
+--- a/warp/native/tile_reduce.h
++++ b/warp/native/tile_reduce.h
+@@ -11,21 +11,24 @@
+ #pragma clang diagnostic ignored "-Wc++17-extensions"
+ #endif  // __clang__
+ 
+-#if defined(__HIP_PLATFORM_AMD__) || defined(__HIPCC__)
++#if (defined(__HIP_PLATFORM_AMD__) || defined(__HIPCC__)) && (defined(__GFX8__) || defined(__GFX9__))
+ #define WP_TILE_WARP_SIZE 64
+ #else
++// RDNA HIP targets use wave32, just like CUDA's 32-thread warps.
+ #define WP_TILE_WARP_SIZE 32
+ #endif
+ 
+ namespace wp {
+ 
+ 
+-template <typename T> CUDA_CALLABLE int argmax_tracker(T champion_value, T current_value, int champion_index, int current_index)
++template <typename T>
++CUDA_CALLABLE int argmax_tracker(T champion_value, T current_value, int champion_index, int current_index)
+ {
+     return current_value > champion_value ? current_index : champion_index;
+ }
+ 
+-template <typename T> CUDA_CALLABLE int argmin_tracker(T champion_value, T current_value, int champion_index, int current_index)
++template <typename T>
++CUDA_CALLABLE int argmin_tracker(T champion_value, T current_value, int champion_index, int current_index)
+ {
+     return current_value < champion_value ? current_index : champion_index;
+ }
+@@ -79,7 +82,8 @@ inline CUDA_CALLABLE wp::vec_t<Length, T> warp_shuffle_down(wp::vec_t<Length, T>
+ 
+ // matrix overload
+ template <unsigned Rows, unsigned Cols, typename T>
+-inline CUDA_CALLABLE wp::mat_t<Rows, Cols, T> warp_shuffle_down(wp::mat_t<Rows, Cols, T> val, int offset, tile_mask_t mask)
++inline CUDA_CALLABLE wp::mat_t<Rows, Cols, T>
++warp_shuffle_down(wp::mat_t<Rows, Cols, T> val, int offset, tile_mask_t mask)
+ {
+     wp::mat_t<Rows, Cols, T> result;
+ 
+@@ -156,7 +160,7 @@ inline CUDA_CALLABLE ValueAndIndex<T> warp_reduce_tracked(T val, int idx, Op f,
+ //
+ // The shared scratch is declared here (rather than passed in) so that no
+ // __shared__ pointer crosses a function boundary -- HIP/ROCm address-space
+-// inference can mis-handle shared pointers passed as arguments, which produced
++// inference can mishandle shared pointers passed as arguments, which produced
+ // non-deterministic partial sums for multi-wavefront blocks. Active warps are
+ // tracked with an explicit per-warp flag instead of a running count, so that
+ // non-contiguous active warps (which occur for partially-filled blocks) are
+@@ -306,8 +310,7 @@ template <int Axis, typename Op, typename Tile> CUDA_CALLABLE_DEVICE auto tile_r
+ 
+         // When block_dim < warp_size (e.g. 32 threads on a 64-wide HIP
+         // wavefront), only block_dim lanes are active per chunk.
+-        constexpr int lanes_per_chunk = WP_TILE_BLOCK_DIM < WP_TILE_WARP_SIZE
+-                                            ? WP_TILE_BLOCK_DIM : WP_TILE_WARP_SIZE;
++        constexpr int lanes_per_chunk = WP_TILE_BLOCK_DIM < WP_TILE_WARP_SIZE ? WP_TILE_BLOCK_DIM : WP_TILE_WARP_SIZE;
+         constexpr int chunks_per_slice = (reduce_dim_size + lanes_per_chunk - 1) / lanes_per_chunk;
+ 
+         // shared memory: one accumulator per warp
+@@ -811,7 +814,8 @@ template <int Axis, typename Tile> inline CUDA_CALLABLE auto tile_sum(Tile& t)
+ }
+ 
+ // special case adjoint for axis-specific summation
+-template <int Axis, typename Tile, typename AdjTile> inline CUDA_CALLABLE void adj_tile_sum(Tile& t, Tile& adj_t, AdjTile& adj_ret)
++template <int Axis, typename Tile, typename AdjTile>
++inline CUDA_CALLABLE void adj_tile_sum(Tile& t, Tile& adj_t, AdjTile& adj_ret)
+ {
+     using InputShape = typename Tile::Layout::Shape;
+ 
+@@ -886,29 +890,39 @@ template <int Axis, typename Tile, typename AdjTile> inline CUDA_CALLABLE void a
+ 
+ template <typename Tile> inline CUDA_CALLABLE auto tile_max(Tile& t) { return tile_reduce(max, t); }
+ 
+-template <typename Tile, typename AdjTile> inline CUDA_CALLABLE void adj_tile_max(Tile& t, Tile& adj_t, AdjTile& adj_ret)
++template <typename Tile, typename AdjTile>
++inline CUDA_CALLABLE void adj_tile_max(Tile& t, Tile& adj_t, AdjTile& adj_ret)
+ {
+     // todo: not implemented
+ }
+ 
+ template <typename Tile> inline CUDA_CALLABLE auto tile_min(Tile& t) { return tile_reduce(min, t); }
+ 
+-template <typename Tile, typename AdjTile> inline CUDA_CALLABLE void adj_tile_min(Tile& t, Tile& adj_t, AdjTile& adj_ret)
++template <typename Tile, typename AdjTile>
++inline CUDA_CALLABLE void adj_tile_min(Tile& t, Tile& adj_t, AdjTile& adj_ret)
+ {
+     // todo: not implemented
+ }
+ 
+ 
+-template <typename Tile> inline CUDA_CALLABLE auto tile_argmax(Tile& t) { return tile_arg_reduce(max, argmax_tracker, t); }
++template <typename Tile> inline CUDA_CALLABLE auto tile_argmax(Tile& t)
++{
++    return tile_arg_reduce(max, argmax_tracker, t);
++}
+ 
+-template <typename Tile, typename AdjTile> inline CUDA_CALLABLE void adj_tile_argmax(Tile& t, Tile& adj_t, AdjTile& adj_ret)
++template <typename Tile, typename AdjTile>
++inline CUDA_CALLABLE void adj_tile_argmax(Tile& t, Tile& adj_t, AdjTile& adj_ret)
+ {
+     // todo: not implemented
+ }
+ 
+-template <typename Tile> inline CUDA_CALLABLE auto tile_argmin(Tile& t) { return tile_arg_reduce(min, argmin_tracker, t); }
++template <typename Tile> inline CUDA_CALLABLE auto tile_argmin(Tile& t)
++{
++    return tile_arg_reduce(min, argmin_tracker, t);
++}
+ 
+-template <typename Tile, typename AdjTile> inline CUDA_CALLABLE void adj_tile_argmin(Tile& t, Tile& adj_t, AdjTile& adj_ret)
++template <typename Tile, typename AdjTile>
++inline CUDA_CALLABLE void adj_tile_argmin(Tile& t, Tile& adj_t, AdjTile& adj_ret)
+ {
+     // todo: not implemented
+ }
