@@ -36,7 +36,7 @@ for (const [directory, count] of [['dist-standalone', 42], ['dist-standalone-exa
         await expect(active(page).locator('h1')).toHaveText('これだけ技術が発達しても身近で役立つロボットがいない')
         await active(page).getByRole('button', { name: '盛り上がるロボット', exact: true }).click()
         await expect(active(page).locator('.page-count')).toHaveText('1 / 42')
-        await expect(active(page).getByRole('link', { name: 'Generalist · Foundry', exact: true })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=W0QetQnXU4Q')
+        await expect(active(page).getByRole('link', { name: 'youtu.be/W0QetQnXU4Q', exact: true })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=W0QetQnXU4Q')
       }
       else {
         await page.goto(`${url}#/7`)

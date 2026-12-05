@@ -6,7 +6,13 @@ layout: video
 
 <YouTube id="SY2xyrmV44Y" title="Introducing GEN-1 | Generalist" poster="/assets/generalist-gen1.jpg" alt="2本の腕のロボットが掃除ロボットを組み立てる様子" />
 
-[Generalist](https://www.youtube.com/watch?v=SY2xyrmV44Y)
+<Sources>
+
+動画：Generalist「Introducing GEN-1」YouTube, 2026　[youtu.be/SY2xyrmV44Y](https://www.youtube.com/watch?v=SY2xyrmV44Y)
+
+50万時間以上：Generalist「GEN-1」2026　[generalistai.com/blog/gen-1](https://generalistai.com/blog/gen-1)
+
+</Sources>
 
 <!--
 発表者ノート：GEN-1（2026年4月）は50万時間以上のデータで学習し、事前学習にはロボットのデータを使わず、人が身につける低価格の装置で集めている（同社の発表）。π0の約1万時間の約50倍。

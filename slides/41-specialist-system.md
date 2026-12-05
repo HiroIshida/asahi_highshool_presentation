@@ -6,7 +6,13 @@ layout: video
 
 <SpecialistSystem />
 
-仕組みと画像：[Specialist（UC Berkeley）](https://specialist-ai.github.io/)
+<Sources>
+
+図と画像：Specialist, Y. Chi, Q. Liao ほか（UC Berkeley）の公開資料から作成
+
+[specialist-ai.github.io](https://specialist-ai.github.io) ／ [specialist-ai.github.io/specialist-docs](https://specialist-ai.github.io/specialist-docs)
+
+</Sources>
 
 <!--
 発表者ノート：手につける装置に、前後2つの魚眼レンズを持つカメラInsta360 X3を載せる。指先側のレンズは手元を撮り、後ろ側のレンズは部屋と、印刷して立てた大きなARマーカー（AprilTag）を撮る。

@@ -106,7 +106,7 @@ function line(index: number, top: number) {
     <figcaption class="interactive-controls">
       <button type="button" @click="toggle">{{ running ? '一時停止' : '再生' }}</button>
       <button type="button" @click="reset">リセット</button>
-      <span>人が操作した記録（2倍速）・<a href="https://abc.bot/" target="_blank" rel="noopener">公開データ ABC-130k</a></span>
+      <slot />
     </figcaption>
   </figure>
 </template>

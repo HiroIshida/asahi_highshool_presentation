@@ -6,7 +6,11 @@ layout: video
 
 <Video src="https://abc.bot/assets/teaser.mp4" :start="3.15" :end="6.6" title="人が手元の操作用の腕を動かし、2本のYAMアームを遠隔操作する様子" poster="/assets/abc-teleop.jpg" muted />
 
-動画：[ABC（Amazon FAR ほか）](https://abc.bot/)の紹介動画の一部
+<Sources>
+
+動画：A. Allshire ほか「Scalable Behavior Cloning with Open Data, Training, and Evaluation」2026 の紹介動画の一部　[abc.bot](https://abc.bot)
+
+</Sources>
 
 <!--
 発表者ノート：ロボットの学習データは、人がロボットを操作して作る。

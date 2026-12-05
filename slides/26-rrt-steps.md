@@ -2,6 +2,12 @@
 
 <RrtSteps :seed="26" />
 
+<Sources>
+
+手法：S. M. LaValle「Rapidly-Exploring Random Trees: A New Tool for Path Planning」1998　[lavalle.pl/papers/Lav98c.pdf](https://lavalle.pl/papers/Lav98c.pdf)
+
+</Sources>
+
 <!--
 発表者ノート：角度の地図の中で、スタートからゴールまでの道を探す。RRT（Rapidly-exploring Random Tree）。
 「次へ」で手順を1つずつ進める。何回か見せたら「早送り」で、あとは自動で進む。

@@ -6,7 +6,13 @@ layout: video
 
 <YouTube id="5yV120OGIXg" :start="41" :end="52" title="Specialist: Yet Another Universal Manipulator Interface" poster="/assets/specialist-collect.jpg" alt="カフェのテーブル、屋外、中庭、室内の4か所で、手につけた装置を使ってデータを集める様子" />
 
-[Specialist（UC Berkeley）](https://specialist-ai.github.io/)
+<Sources>
+
+動画：Hybrid Robotics「Specialist: Yet Another Universal Manipulator Interface」YouTube　[youtu.be/5yV120OGIXg](https://www.youtube.com/watch?v=5yV120OGIXg)
+
+公式ページ：Y. Chi, Q. Liao ほか（UC Berkeley）　[specialist-ai.github.io](https://specialist-ai.github.io)
+
+</Sources>
 
 <!--
 発表者ノート：実機を操作してデータを集めるには、ロボットを用意して、人が1台ずつ操作する必要があり、とても大変。

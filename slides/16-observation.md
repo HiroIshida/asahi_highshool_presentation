@@ -21,7 +21,13 @@ layout: video
 </template>
 </Columns>
 
-認識の図：大学院時代の研究 ・ [机のデータ：TUM RGB-D（CC BY 4.0）](https://cvg.cit.tum.de/data/datasets/rgbd-dataset)
+<Sources>
+
+左：発表者の博士論文 図5.7　検出手法 Detic：X. Zhou ほか, ECCV 2022　[arXiv:2201.02605](https://arxiv.org/abs/2201.02605)
+
+右：J. Sturm ほか「A Benchmark for the Evaluation of RGB-D SLAM Systems」IROS 2012 のデータを加工（CC BY 4.0）　[cvg.cit.tum.de/data/datasets/rgbd-dataset](https://cvg.cit.tum.de/data/datasets/rgbd-dataset)
+
+</Sources>
 
 <!--
 発表者ノート：左は博士論文の図5.7を切り抜いたもの。Deticは、言葉で指定した物を画像から見つける手法。

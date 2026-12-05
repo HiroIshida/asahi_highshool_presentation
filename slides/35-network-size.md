@@ -7,7 +7,13 @@
 | ロボットを動かすAI π0（2024年） | 約33億個 |
 | 言葉のAI GPT-3（2020年） | 約1750億個 |
 
-[π0の論文](https://arxiv.org/abs/2410.24164) · [GPT-3の論文](https://arxiv.org/abs/2005.14165)
+<Sources>
+
+K. Black ほか「π0: A Vision-Language-Action Flow Model for General Robot Control」2024　[arXiv:2410.24164](https://arxiv.org/abs/2410.24164)
+
+T. B. Brown ほか「Language Models are Few-Shot Learners」2020　[arXiv:2005.14165](https://arxiv.org/abs/2005.14165)
+
+</Sources>
 
 <!--
 発表者ノート：実際のAIは、ここまで見た式のずっと大きい版。π0は論文で合計33億個、GPT-3は1750億個の調整する数（パラメータ）を持つ。

@@ -6,7 +6,13 @@ layout: video
 
 <PiZeroModel />
 
-[π0の論文（Physical Intelligence, 2024）](https://arxiv.org/abs/2410.24164)の図3をまねて作図・画像：[ABC-130k](https://abc.bot/)
+<Sources>
+
+K. Black ほか「π0: A Vision-Language-Action Flow Model for General Robot Control」2024 の図3をまねて作図　[arXiv:2410.24164](https://arxiv.org/abs/2410.24164)
+
+カメラの画像：ABC-130k（A. Allshire ほか, 2026）　[abc.bot](https://abc.bot)
+
+</Sources>
 
 <!--
 発表者ノート：π0（パイゼロ）の特徴は、巨大なモデルと大量のデータ。図は論文の図3をまねて講演用に描いたもの。画像は説明用に ABC-130k の3台のカメラの画像を使っていて、π0の実験の画像ではない。下から画像、指示、関節の角度が入り、上に次の動き（50回分の指令。1秒に50回の速さで動かすロボットなら約1秒）が出る。

@@ -12,6 +12,14 @@ layout: timeline
 | 2026年 | ナビエ–ストークス問題解決を主張[（OpenAI）](https://openai.com/index/navier-stokes-solution) |
 | 2026年 | リーマン予想の証明を主張[（Claude）](https://www.ibm.com/think/news/anthropic-claude-riemann-hypothesis-math-proof) |
 
+<Sources>
+
+出典：[ibm.com/history/deep-blue](https://ibm.com/history/deep-blue) ／ [deepmind.google/research/alphago](https://deepmind.google/research/alphago) ／ [deepmind.google/science/alphafold](https://deepmind.google/science/alphafold)
+
+[openai.com/index/navier-stokes-solution](https://openai.com/index/navier-stokes-solution) ／ [ibm.com/think/news/anthropic-claude-riemann-hypothesis-math-proof](https://ibm.com/think/news/anthropic-claude-riemann-hypothesis-math-proof)
+
+</Sources>
+
 <!--
 発表者ノート（2026年12月5日時点）：2026年の2件は、確定した成果ではなく「主張」として話す。
 どちらもミレニアム懸賞問題。クレイ数学研究所の賞はまだ授与されていない。

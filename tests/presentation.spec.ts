@@ -16,7 +16,7 @@ test('講演の構成・リンク・画像・ナビゲーション', async ({ pa
   await visit(page, lecture, 1)
   await expect(active(page).locator('h1')).toHaveText('エンジン部品の組み立て')
   await expect(active(page).locator('.page-count')).toHaveText('1 / 42')
-  await expect(active(page).getByRole('link', { name: 'Generalist · Foundry', exact: true })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=W0QetQnXU4Q')
+  await expect(active(page).getByRole('link', { name: 'youtu.be/W0QetQnXU4Q', exact: true })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=W0QetQnXU4Q')
   expect(await active(page).locator('img').evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
   await expect(active(page).locator('.beamer-nav button')).toHaveText(['盛り上がるロボット', '身近にいないロボット', '探索という考え方', '2つの方法', '探索で動かす', '学んで動かす'])
   for (const title of ['人型ロボットの蹴りと宙返り', 'これだけ技術が発達しても身近で役立つロボットがいない', '工場と身の回りの差', 'AIの発展', 'こんなにAIが発達しているのになんとかならないの？']) {

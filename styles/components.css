@@ -209,6 +209,8 @@
 .function-fit .interactive-controls { gap: 16px; margin-top: 24px; }
 .function-fit .interactive-controls button { flex: 1; }
 .function-examples { display: grid; grid-template-columns: 340px 110px 1fr 110px 340px; grid-template-rows: 62px repeat(3, 156px); column-gap: 0; row-gap: 10px; align-items: center; justify-items: center; width: 100%; margin: auto 0; font-size: var(--beamer-body); }
+.beamer-content:has(> .sources) .function-examples { grid-template-rows: 62px repeat(3, 142px); row-gap: 8px; }
+.beamer-content:has(> .sources) .function-examples svg { height: 134px; }
 .function-examples .head { align-self: end; color: var(--beamer-navy); }
 .function-examples .input { grid-column: 1; }
 .function-examples .in { grid-column: 2; }
@@ -258,8 +260,10 @@
 .robot-data .joint6 { --joint: #4b525c; }
 .robot-data .bar { fill: var(--joint); }
 .robot-data .line { stroke: var(--joint); }
-.robot-data figcaption { margin-top: 8px; gap: 20px; }
-.robot-data figcaption span { margin-left: auto; font-size: 28px; color: var(--beamer-muted); }
+.robot-data figcaption { margin-top: 4px; gap: 20px; }
+.robot-data:has(.sources) svg { width: 986px; height: 532px; }
+.robot-data figcaption button { flex: none; white-space: nowrap; }
+.robot-data figcaption .sources { flex: 1; min-width: 0; margin: 0; text-align: right; font-size: 22px; }
 .pi-model { width: 100%; min-height: 0; margin: auto 0; }
 .pi-model svg { display: block; width: 100%; height: 548px; }
 .pi-model text { fill: var(--beamer-text); font-size: 36px; text-anchor: middle; }
@@ -296,3 +300,9 @@
 .specialist-system .flow { fill: none; stroke: var(--beamer-muted); stroke-width: 6; }
 .specialist-system .head { fill: var(--beamer-muted); }
 .specialist-system .result { fill: var(--beamer-navy); }
+
+/* drawings with a fixed height make room for the sources under them */
+.beamer-content:has(> .sources) .rrt-steps .angle-map { width: 660px; height: 550px; }
+.beamer-content:has(> .sources) .specialist-system svg { height: 526px; }
+.beamer-content:has(> .sources) .pi-model svg { height: 532px; }
+.beamer-content:has(> .sources) .beamer-columns img[src*="fridge-model"], .beamer-content:has(> .sources) .beamer-columns img[src*="fridge-camera"] { max-height: 440px; object-fit: contain; }

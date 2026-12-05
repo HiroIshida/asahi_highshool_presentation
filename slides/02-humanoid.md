@@ -6,7 +6,11 @@ layout: video
 
 <YouTube id="JZllfrHRc4g" title="Unitree Humanoid Robot Daily Training" poster="/assets/humanoid-flip.jpg" alt="人の近くで跳び蹴りをするUnitreeの人型ロボット" />
 
-[Unitree](https://www.youtube.com/watch?v=JZllfrHRc4g)
+<Sources>
+
+動画：Unitree Robotics「Unitree Humanoid Robot Daily Training」YouTube, 2026　[youtu.be/JZllfrHRc4g](https://www.youtube.com/watch?v=JZllfrHRc4g)
+
+</Sources>
 
 <!--
 発表者ノート：2026年1月4日公開。UnitreeのH2が蹴りや宙返りをする紹介動画。

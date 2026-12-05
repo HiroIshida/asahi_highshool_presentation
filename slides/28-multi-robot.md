@@ -9,7 +9,13 @@ layout: video
 
 <Video src="https://cuarms.github.io/videos/web/welding-8-cuarms.mp4" title="cuArms：8本の腕で40か所を溶接するシミュレーション" poster="/assets/cuarms.jpg" muted loop />
 
-[cuArms（2026）](https://cuarms.github.io/) · [論文](https://arxiv.org/abs/2610.36250)
+<Sources>
+
+P. Huang ほか「cuArms: GPU-Accelerated Conflict-Based Planning for Multi-Arm Manipulation」2026　[arXiv:2610.36250](https://arxiv.org/abs/2610.36250)
+
+動画：同研究のページ　[cuarms.github.io](https://cuarms.github.io)
+
+</Sources>
 
 <!--
 発表者ノート：冷蔵庫の例の腕は7関節で7次元。溶接は7関節の腕が8本なので 7×8＝56次元。各関節の角度を10通りに区切るだけでも、7次元は1000万通り、56次元は10の56乗通り。

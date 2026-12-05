@@ -4,7 +4,17 @@ layout: video
 
 # 画像と関節の角度から次の動きを学習
 
-<RobotData />
+<RobotData>
+
+<Sources>
+
+人が操作した記録（2倍速）　データ：ABC-130k [abc.bot](https://abc.bot/)
+
+A. Allshire ほか, 2026　[arXiv:2606.27375](https://arxiv.org/abs/2606.27375)
+
+</Sources>
+
+</RobotData>
 
 <!--
 発表者ノート：「再生」で、公開データ ABC-130k の1回分の記録が流れる。2本の腕のロボットがズボンを畳む（約35秒を2倍速で表示）。
