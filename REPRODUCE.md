@@ -42,7 +42,8 @@ npm run check   # 型検査・ビルド・ブラウザテスト
 | ファイル | 使うスライド |
 | --- | --- |
 | `public/assets/fridge-start.jpg`、`fridge-move-*.mp4` / `.jpg` | 探索して得られた計画 |
-| `lib/tamp-growth.json` | 探索の木の展開（木の形と順番） |
+| `lib/tamp-growth.json` | 探索の木の展開（木の形と順番）、枝の1本もまた探索問題 |
+| `public/assets/fridge-branch.mp4` / `.jpg` | 枝の1本もまた探索問題 |
 | `public/assets/tamp-snaps.jpg` | 探索の木の展開（左下の絵） |
 
 ## 変えるところ

@@ -112,7 +112,7 @@ def snapshot_times(result) -> list:
     return times
 
 
-def growth_data(result) -> dict:
+def growth_data(result, featured: int) -> dict:
     """How the tree grew, for an animation that draws it from top to bottom.
 
     The time unit is one attempt of the search. A node appears when it is made; the node for a
@@ -157,7 +157,9 @@ def growth_data(result) -> dict:
         failure = isinstance(event, list)
         snaps.append([time, index_of[node if failure else event], -1 if failure else 1])
     total = len(result.history)
-    return {"seconds": GROWTH_SECONDS, "acceleration": round(_acceleration(total), 6),
+    node, event = result.history[featured - 1]
+    return {"featured": [index_of[node], index_of[event]],  # the branch shown in detail
+            "seconds": GROWTH_SECONDS, "acceleration": round(_acceleration(total), 6),
             "failures": "".join("1" if isinstance(e, list) else "0" for _, e in result.history),
             "snaps": snaps, "nodes": nodes}
 

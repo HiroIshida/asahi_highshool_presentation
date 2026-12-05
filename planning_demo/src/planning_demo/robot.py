@@ -154,8 +154,8 @@ class Arm:
         self.spec.set_skrobot_model_state(self.model, q)
         return self.model.l_gripper_tool_frame.copy_worldcoords()
 
-    def carry(self, can: Can, q_start: np.ndarray, q_goal: np.ndarray, other_cans) -> np.ndarray | None:
-        """Path from q_start to q_goal while holding the can upright."""
+    def _holding(self, can: Can, q_start: np.ndarray, other_cans):
+        """Collision constraint of the arm with a can in the gripper, grabbed at q_start."""
         self._set_gripper(OPEN_FINGER)
         held = self.tool(q_start).inverse_transform_vector(can.position)
         held[2] += 0.01  # lifted slightly
@@ -163,7 +163,46 @@ class Arm:
         attachment = SphereAttachmentSpec(
             "l_gripper_tool_frame", points.T, np.full(len(points), 0.001), False
         )
-        constraint = self._collision_free(other_cans, (attachment,))
+        return self._collision_free(other_cans, (attachment,))
+
+    def simplify_carry(self, can: Can, path: np.ndarray, other_cans, tries: int = 600) -> np.ndarray:
+        """Remove the zigzags of a path found by carry, keeping it free of collisions and upright.
+
+        First cuts corners with straight shortcuts, then rounds off what is left. Returns points
+        evenly spaced along the new path.
+        """
+        constraint = self._holding(can, path[0], other_cans)
+        level = self.tool(path[0]).rotation
+
+        def valid(q) -> bool:
+            upright = (self.tool(q).rotation @ level.T)[2, 2] >= np.cos(MAX_TILT)
+            return upright and constraint.is_valid(q)
+
+        def straight(a, b) -> bool:
+            count = int(np.ceil(np.abs(b - a).max() / 0.01)) + 1
+            return all(valid(a + t * (b - a)) for t in np.linspace(0.0, 1.0, count))
+
+        def evenly(points, count) -> np.ndarray:
+            along = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))])
+            at = np.linspace(0.0, along[-1], count)
+            return np.array([np.interp(at, along, joint) for joint in points.T]).T
+
+        random = np.random.default_rng(0)  # apart from the random numbers of the search
+        points = evenly(path, 80)
+        for _ in range(tries):
+            i, j = np.sort(random.integers(0, len(points), 2))
+            if j - i > 1 and straight(points[i], points[j]):
+                points = evenly(np.vstack([points[: i + 1], points[j:]]), 80)
+        for _ in range(200):
+            for i in range(1, len(points) - 1):
+                middle = 0.25 * points[i - 1] + 0.5 * points[i] + 0.25 * points[i + 1]
+                if straight(points[i - 1], middle) and straight(middle, points[i + 1]):
+                    points[i] = middle
+        return evenly(points, 200)
+
+    def carry(self, can: Can, q_start: np.ndarray, q_goal: np.ndarray, other_cans) -> np.ndarray | None:
+        """Path from q_start to q_goal while holding the can upright."""
+        constraint = self._holding(can, q_start, other_cans)
         if not (constraint.is_valid(q_start) and constraint.is_valid(q_goal)):
             return None
         # a short move around the shelf: search only around the two postures

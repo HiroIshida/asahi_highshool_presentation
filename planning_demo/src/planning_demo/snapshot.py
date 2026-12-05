@@ -16,6 +16,7 @@ from skrobot.viewers._offscreen import look_at_pose
 from .draw import growth_data, snapshot_times
 from .robot import OPEN_FINGER, Arm
 from .scene import BOXES, NAMES
+from .search import Move
 
 SIZE = (1200, 900)
 FOV = np.radians(42)  # vertical
@@ -138,15 +139,15 @@ def _steps(moves) -> list:
     return steps + [current]
 
 
-def _frames(studio: Studio, moves) -> list:
+def _frames(studio: Studio, moves, speed: float = SPEED, target: int | None = None) -> list:
     """Pictures of a run of moves at an even joint speed, with a short pause around each grip."""
     frames = []
     for number, move in enumerate(moves):
         lengths = np.abs(np.diff(move.path, axis=0)).max(axis=1)
         for i, length in enumerate(lengths):
-            for t in np.linspace(0.0, 1.0, max(1, int(np.ceil(length / SPEED))), endpoint=False):
-                frames.append(studio.take(move, (i + t) / len(lengths)))
-        last = studio.take(move, 1.0)
+            for t in np.linspace(0.0, 1.0, max(1, int(np.ceil(length / speed))), endpoint=False):
+                frames.append(studio.take(move, (i + t) / len(lengths), target))
+        last = studio.take(move, 1.0, target)
         gripper_changes = number + 1 == len(moves) or move.held is not None or len(move.path) == 2
         frames += [last] * (FPS // 15 if gripper_changes else 1)
     return [frames[0]] * (FPS // 10) + frames + [frames[-1]] * (FPS // 2)
@@ -203,10 +204,60 @@ def snapshot_sheet(result) -> Image.Image:
     return sheet
 
 
+BRANCH_SECONDS = 1.5  # the video repeats
+
+
+def hardest_branch(result) -> int:
+    """The attempt (numbered from 1) shown as an example of one branch of the tree.
+
+    Among the successful carries of a can that would hit another can if the arm moved straight
+    from the first posture to the last, the one where the can travels furthest.
+    """
+    arm = Arm()
+
+    def positions(move, postures):
+        """Where the carried can is at each posture."""
+        offset = arm.tool(move.path[0]).inverse_transform_vector(move.cans[move.held].position)
+        return np.array([arm.tool(q).transform_vector(offset) for q in postures])
+
+    def between(path, count=60):
+        at = np.linspace(0, len(path) - 1, count)
+        i = np.minimum(at.astype(int), len(path) - 2)
+        return path[i] + (at - i)[:, None] * (path[i + 1] - path[i])
+
+    candidates = []
+    for time, ((_, event), motion) in enumerate(zip(result.history, result.motions), 1):
+        if isinstance(event, list) or event.kind != "state":
+            continue
+        move = motion[0]
+        held = move.cans[move.held]
+        others = [c for i, c in enumerate(move.cans) if i != move.held]
+        straight = positions(move, between(move.path[[0, -1]]))
+        hits = any(np.hypot(*(p[:2] - c.position[:2])) < c.radius + held.radius for p in straight for c in others)
+        length = np.linalg.norm(np.diff(positions(move, between(move.path)), axis=0), axis=1).sum()
+        candidates.append((hits, length, time))
+    return max(candidates)[2]
+
+
+def branch_frames(result, time: int) -> list:
+    """The motion found for one branch of the tree, simplified: carrying a can around the others."""
+    found = result.motions[time - 1][0]
+    others = [c for i, c in enumerate(found.cans) if i != found.held]
+    path = Arm().simplify_carry(found.cans[found.held], found.path, others)
+    move = Move(path, found.cans, held=found.held)
+    studio = Studio(result.moves[0].cans)
+    count = round(BRANCH_SECONDS * FPS)
+    frames = [studio.take(move, t * t * (3 - 2 * t), move.held) for t in np.linspace(0.0, 1.0, count)]
+    studio.renderer.close()
+    frames = [frames[0]] * (FPS // 8) + frames + [frames[-1]] * (FPS * 2 // 5)  # a breath before repeating
+    return [f.crop(SLIDE_CROP) for f in frames]
+
+
 def save_slide_assets(result, folder: Path) -> list:
     """Save the growth of the search tree, the start picture and a video of each step under the names the slides use."""
     growth = folder.resolve().parent.parent / "lib" / "tamp-growth.json"  # imported by a component
-    growth.write_text(json.dumps(growth_data(result), ensure_ascii=False, separators=(",", ":")) + "\n")
+    featured = hardest_branch(result)
+    growth.write_text(json.dumps(growth_data(result, featured), ensure_ascii=False, separators=(",", ":")) + "\n")
     names = ["fridge-start.jpg"]
     for n, (_, frames) in enumerate(animate(result)):
         cropped = [f.crop(SLIDE_CROP) for f in frames]
@@ -218,6 +269,13 @@ def save_slide_assets(result, folder: Path) -> list:
                 writer.append_data(np.asarray(frame))
         cropped[-1].save(folder / poster, quality=90)
         names += [video, poster]
+    branch = branch_frames(result, featured)
+    with imageio.get_writer(folder / "fridge-branch.mp4", fps=FPS, codec="libx264", quality=7,
+                            macro_block_size=4) as writer:
+        for frame in branch:
+            writer.append_data(np.array(frame))
+    branch[0].save(folder / "fridge-branch.jpg", quality=90)
+    names += ["fridge-branch.mp4", "fridge-branch.jpg"]
     snapshot_sheet(result).save(folder / "tamp-snaps.jpg", quality=82)
     names.append("tamp-snaps.jpg")
     return ["../../lib/tamp-growth.json", *names]

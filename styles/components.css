@@ -24,13 +24,18 @@
 .pendulum-support, .pendulum-rod { stroke: var(--beamer-navy); stroke-width: 5; }
 .pendulum-bob { fill: var(--beamer-blue); }
 .simulation-time { fill: var(--beamer-text); font-size: 30px; }
-.arm-configuration, .random-tree { width: 100%; min-height: 0; }
-.arm-configuration svg { display: block; width: 100%; height: 420px; }
+.random-tree { width: 100%; min-height: 0; }
+.arm-configuration { display: flex; align-items: center; gap: 30px; width: 100%; min-height: 0; margin: 0; }
+.arm-configuration .sliders { display: flex; flex-direction: column; gap: 36px; width: 330px; font-size: 40px; }
+.arm-configuration .sliders output { font-variant-numeric: tabular-nums; }
+.arm-configuration .sliders input { display: block; width: 100%; height: 40px; margin-top: 6px; accent-color: var(--beamer-blue); }
+.arm-configuration svg { display: block; width: 520px; height: 520px; }
 .random-tree svg { display: block; width: 100%; height: 400px; }
 .arm-configuration text, .random-tree text { fill: var(--beamer-text); font-size: 36px; }
 .arm-base { stroke: var(--beamer-navy); stroke-width: 6; }
 .arm-link { fill: none; stroke: var(--beamer-blue); stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; }
 .arm-joint { fill: var(--beamer-navy); }
+.arm-gripper { fill: none; stroke: var(--beamer-navy); stroke-width: 12; stroke-linejoin: miter; }
 .space-frame { fill: var(--beamer-tint); stroke: var(--beamer-line); stroke-width: 2; }
 .space-axis { stroke: var(--beamer-muted); stroke-width: 1.5; }
 .space-point, .tree-start { fill: var(--beamer-navy); }
@@ -115,3 +120,49 @@
 .search-growth .snapshot b { position: absolute; left: 10px; top: 4px; font-size: 32px; color: var(--plate-ink); }
 @keyframes snapshot-mark { from { transform: scale(1.5); } to { transform: scale(1); } }
 .search-growth .interactive-controls button { padding-block: 4px; }
+.arm-map { --arm-goal: #148c46; display: flex; gap: 32px; width: 100%; min-height: 0; margin: 0; }
+.arm-map .panel > span { display: block; margin-bottom: 10px; font-size: 40px; text-align: center; }
+.arm-map .workspace { display: block; width: 480px; height: 520px; }
+.arm-map .map { display: block; width: 624px; height: 520px; cursor: crosshair; touch-action: none; user-select: none; }
+.arm-map .frame { fill: white; stroke: var(--beamer-navy); stroke-width: 1.5; }
+.arm-map .blocked { fill: var(--beamer-alert); fill-opacity: .75; }
+.arm-map .ghost, .arm-map .link { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.arm-map .ghost { stroke-width: 6; stroke-dasharray: 2 12; }
+.arm-map .ghost.start { stroke: var(--beamer-navy); }
+.arm-map .ghost.goal { stroke: var(--arm-goal); }
+.arm-map .link { stroke: var(--beamer-blue); }
+.arm-map .link.hit { stroke: var(--beamer-alert); }
+.arm-map .joint { fill: var(--beamer-navy); }
+.arm-map .branches { fill: none; stroke: var(--beamer-muted); stroke-width: .8; }
+.arm-map .route { fill: none; stroke: var(--beamer-blue); stroke-width: 3.5; stroke-linejoin: round; }
+.arm-map .end.start { fill: var(--beamer-navy); }
+.arm-map .end.goal { fill: var(--arm-goal); }
+.arm-map .now { fill: var(--beamer-blue); stroke: white; stroke-width: 2.5; }
+.arm-map .now.hit { fill: var(--beamer-alert); }
+.arm-map text { fill: var(--beamer-text); font-size: 17px; paint-order: stroke; stroke: white; stroke-width: 3px; }
+.arm-map figcaption { flex: 1; display: flex; flex-direction: column; justify-content: center; font-size: 40px; }
+.arm-map figcaption p { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; }
+.arm-map figcaption i { width: 30px; height: 30px; border-radius: 50%; background: var(--beamer-navy); }
+.arm-map figcaption i.goal { background: var(--arm-goal); }
+.arm-map figcaption i.blocked { border-radius: 0; background: var(--beamer-alert); opacity: .75; }
+.arm-map figcaption .interactive-controls { flex-direction: column; align-items: stretch; margin-top: 30px; }
+.branch-plan { --plate-ink: #33271b; --plate-new: #1677c8; display: flex; align-items: center; gap: 28px; width: 100%; min-height: 0; margin: 0; }
+.branch-plan .panel > span { display: block; margin-top: 10px; font-size: var(--beamer-body); text-align: center; }
+.branch-plan svg { display: block; width: 580px; height: 520px; }
+.branch-plan > b { font-size: 80px; color: var(--plate-new); }
+.branch-plan .panel .media-player, .branch-plan video { display: block; width: 757px; height: 520px; object-fit: contain; }
+.branch-plan .rest { fill: none; stroke: var(--plate-ink); stroke-opacity: .22; stroke-width: 1; }
+.branch-plan .trail { fill: none; stroke: var(--plate-ink); stroke-width: 2.5; }
+.branch-plan .branch { stroke: var(--plate-new); stroke-width: 9; stroke-linecap: round; }
+.branch-plan .lens { fill: none; stroke: var(--plate-new); stroke-width: 3; stroke-dasharray: 8 7; }
+.branch-plan .named { fill: white; stroke: var(--plate-ink); stroke-width: 2.5; }
+.branch-plan .end { fill: var(--plate-new); }
+.branch-plan text { fill: var(--plate-ink); font-size: 27px; text-anchor: middle; }
+.branch-plan text.start { font-size: 23px; }
+.arm-configuration .space text { text-anchor: middle; }
+.arm-configuration text.joint-number { fill: white; font-size: 18px; text-anchor: middle; }
+.arm-configuration text.coordinate { font-variant-numeric: tabular-nums; }
+.space-axis.main { fill: none; stroke: var(--beamer-navy); stroke-width: 2.5; }
+.space-floor { fill: var(--beamer-tint); }
+.space-box { fill: none; stroke: var(--beamer-line); stroke-width: 1.5; }
+.space-guide { fill: none; stroke: var(--beamer-blue); stroke-width: 3; stroke-dasharray: 8 7; }

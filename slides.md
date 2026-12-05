@@ -82,45 +82,61 @@ src: ./slides/19-search-growth.md
 ---
 
 ---
-src: ./slides/20-configuration.md
+src: ./slides/20-branch-plan.md
 ---
 
 ---
-src: ./slides/21-rrt.md
+src: ./slides/21-configuration-1.md
 ---
 
 ---
-src: ./slides/22-planning-results.md
+src: ./slides/22-configuration-2.md
 ---
 
 ---
-src: ./slides/23-research.md
+src: ./slides/23-configuration-3.md
 ---
 
 ---
-src: ./slides/24-recognition.md
+src: ./slides/24-rrt.md
 ---
 
 ---
-src: ./slides/25-combination.md
+src: ./slides/25-arm-map.md
 ---
 
 ---
-src: ./slides/26-limits.md
+src: ./slides/26-planning-results.md
 ---
 
 ---
-src: ./slides/27-tshirt.md
+src: ./slides/27-research.md
 ---
 
 ---
-src: ./slides/28-agentic.md
+src: ./slides/28-recognition.md
 ---
 
 ---
-src: ./slides/29-imitation.md
+src: ./slides/29-combination.md
 ---
 
 ---
-src: ./slides/30-vla.md
+src: ./slides/30-limits.md
+---
+
+---
+src: ./slides/31-tshirt.md
+---
+
+---
+src: ./slides/32-agentic.md
+---
+
+---
+src: ./slides/33-imitation.md
+---
+
+---
+src: ./slides/34-vla.md
 ---

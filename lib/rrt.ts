@@ -18,15 +18,19 @@ function isSegmentFree(a: { x: number; y: number }, b: { x: number; y: number })
   return true
 }
 
-/** 2D RRT with a seeded generator, so that every rehearsal draws the same tree. */
-export function growTree(seed: number, maxNodes = 2000, step = 30): { nodes: TreeNode[]; reached: boolean } {
+export function seededRandom(seed: number) {
   let state = seed >>> 0
-  const random = () => {
+  return () => {
     state = (state + 0x6D2B79F5) >>> 0
     let t = Math.imul(state ^ (state >>> 15), 1 | state)
     t ^= t + Math.imul(t ^ (t >>> 7), 61 | t)
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
+}
+
+/** 2D RRT with a seeded generator, so that every rehearsal draws the same tree. */
+export function growTree(seed: number, maxNodes = 2000, step = 30): { nodes: TreeNode[]; reached: boolean } {
+  const random = seededRandom(seed)
   const nodes: TreeNode[] = [{ ...start, parent: -1 }]
   for (let attempt = 0; attempt < maxNodes * 10 && nodes.length < maxNodes; attempt++) {
     const target = random() < 0.05 ? goal : { x: random() * 1000, y: random() * 400 }
