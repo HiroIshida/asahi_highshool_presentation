@@ -11,22 +11,35 @@ watch(() => [props.dof, ...given()], () => { angles.value = given() })
 
 const limits = [180, 150, 150]
 const axisNames = ['x', 'y', 'z']
-const lengths = computed(() => ({ 1: [160], 2: [105, 82], 3: [80, 62, 48] })[props.dof])
+const lengths = computed(() => ({ 1: [190], 2: [122, 94], 3: [92, 72, 52] })[props.dof])
 
 const arm = computed(() => {
   let x = 0
   let y = 0
   let direction = 0
+  const marks: { reference: string; arc: string; label: { x: number; y: number }; angle: number }[] = []
   const joints = angles.value.map((angle, i) => {
     const joint = { x, y }
-    direction += angle * Math.PI / 180
+    // each angle is measured from the direction of the link before (joint 1: from the base)
+    const at = (radius: number, a: number) => ({ x: joint.x + radius * Math.cos(a), y: joint.y - radius * Math.sin(a) })
+    const turn = angle * Math.PI / 180
+    const from = at(30, direction)
+    const to = at(30, direction + turn)
+    const end = at(52, direction)
+    marks.push({
+      reference: `M${joint.x} ${joint.y}L${end.x} ${end.y}`,
+      arc: angle ? `M${from.x} ${from.y}A30 30 0 0 ${angle > 0 ? 0 : 1} ${to.x} ${to.y}` : '',
+      label: at(54, direction + turn / 2),
+      angle,
+    })
+    direction += turn
     x += Math.cos(direction) * lengths.value[i]!
     y -= Math.sin(direction) * lengths.value[i]!
     return joint
   })
   // the gripper sits at the tip, opening the way the last link points
   const hand = `translate(${x} ${y}) rotate(${-direction * 180 / Math.PI})`
-  return { joints, hand, d: `M${[...joints, { x, y }].map(p => `${p.x} ${p.y}`).join('L')}` }
+  return { joints, marks, hand, d: `M${[...joints, { x, y }].map(p => `${p.x} ${p.y}`).join('L')}` }
 })
 
 // each joint angle as a number from -1 to 1 along its axis
@@ -67,12 +80,15 @@ const guides = computed(() => {
         <input :id="`${id}-${i}`" v-model.number="angles[i]" type="range" :min="-limits[i]!" :max="limits[i]" step="5" />
       </div>
     </div>
-    <svg class="arm" viewBox="-230 -230 460 460" role="img" :aria-label="`関節の角度は${angles.join('度、')}度`">
+    <svg class="arm" viewBox="-250 -250 500 500" role="img" :aria-label="`関節の角度は${angles.join('度、')}度`">
       <path class="arm-base" d="M-70 0H70" />
+      <path v-for="(m, i) in arm.marks" :key="`r${i}`" class="angle-reference" :d="m.reference" />
       <path class="arm-link" :d="arm.d" />
+      <path v-for="(m, i) in arm.marks" :key="`a${i}`" class="angle-arc" :d="m.arc" />
       <path class="arm-gripper" :transform="arm.hand" d="M44 -25H8V25H44" />
       <circle v-for="(j, i) in arm.joints" :key="i" class="arm-joint" :cx="j.x" :cy="j.y" r="14" />
       <text v-for="(j, i) in arm.joints" :key="`n${i}`" class="joint-number" :x="j.x" :y="j.y + 6">{{ i + 1 }}</text>
+      <text v-for="(m, i) in arm.marks" v-show="m.angle" :key="`v${i}`" class="angle-value" :x="m.label.x" :y="m.label.y + 9">{{ m.angle }}°</text>
     </svg>
     <svg class="space" viewBox="-260 -260 520 520" role="img" :aria-label="`${dof}本の軸の座標の上の1点`">
       <template v-if="dof === 1">

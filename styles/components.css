@@ -30,11 +30,15 @@
 .arm-configuration .sliders output { font-variant-numeric: tabular-nums; }
 .arm-configuration .sliders input { display: block; width: 100%; height: 40px; margin-top: 6px; accent-color: var(--beamer-blue); }
 .arm-configuration svg { display: block; width: 520px; height: 520px; }
+.arm-configuration svg.arm { overflow: visible; }
 .random-tree svg { display: block; width: 100%; height: 400px; }
 .arm-configuration text, .random-tree text { fill: var(--beamer-text); font-size: 36px; }
 .arm-base { stroke: var(--beamer-navy); stroke-width: 6; }
 .arm-link { fill: none; stroke: var(--beamer-blue); stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; }
 .arm-joint { fill: var(--beamer-navy); }
+.angle-reference { stroke: var(--beamer-muted); stroke-width: 2.5; stroke-dasharray: 6 6; }
+.angle-arc { fill: none; stroke: #c46a00; stroke-width: 5; }
+.arm-configuration text.angle-value { fill: #9a5200; font-size: 26px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: white; stroke-width: 6px; }
 .arm-gripper { fill: none; stroke: var(--beamer-navy); stroke-width: 12; stroke-linejoin: miter; }
 .space-frame { fill: var(--beamer-tint); stroke: var(--beamer-line); stroke-width: 2; }
 .space-axis { stroke: var(--beamer-muted); stroke-width: 1.5; }
