@@ -10,10 +10,11 @@ withDefaults(defineProps<{
   muted?: boolean
   loop?: boolean
   autoplay?: boolean
-}>(), { muted: false, loop: false, autoplay: false })
+  portrait?: boolean
+}>(), { muted: false, loop: false, autoplay: false, portrait: false })
 </script>
 <template>
-  <SlidevVideo class="media-player local-video" :aria-label="title" :src="assetUrl(src)"
+  <SlidevVideo class="media-player local-video" :class="{ portrait }" :aria-label="title" :src="assetUrl(src)"
     :poster="assetUrl(poster)" :autoplay="autoplay" :muted="muted" :loop="loop"
     autoreset="slide" controls playsinline preload="metadata">
     <source :src="assetUrl(src)" :type="type" />

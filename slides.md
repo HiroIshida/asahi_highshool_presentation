@@ -54,53 +54,81 @@ src: ./slides/12-approaches.md
 ---
 
 ---
-src: ./slides/13-modeling.md
+src: ./slides/13-fridge.md
 ---
 
 ---
-src: ./slides/14-robot-search.md
+src: ./slides/14-modeling.md
 ---
 
 ---
-src: ./slides/15-configuration.md
+src: ./slides/15-observation.md
 ---
 
 ---
-src: ./slides/16-rrt.md
+src: ./slides/16-fridge-model.md
 ---
 
 ---
-src: ./slides/17-planning-results.md
+src: ./slides/17-robot-search.md
 ---
 
 ---
-src: ./slides/18-research.md
+src: ./slides/18-repair.md
 ---
 
 ---
-src: ./slides/19-recognition.md
+src: ./slides/19-task-tree.md
 ---
 
 ---
-src: ./slides/20-combination.md
+src: ./slides/20-branch-motion.md
 ---
 
 ---
-src: ./slides/21-limits.md
+src: ./slides/21-search-graph.md
 ---
 
 ---
-src: ./slides/22-tshirt.md
+src: ./slides/22-configuration.md
 ---
 
 ---
-src: ./slides/23-agentic.md
+src: ./slides/23-rrt.md
 ---
 
 ---
-src: ./slides/24-imitation.md
+src: ./slides/24-planning-results.md
 ---
 
 ---
-src: ./slides/25-vla.md
+src: ./slides/25-research.md
+---
+
+---
+src: ./slides/26-recognition.md
+---
+
+---
+src: ./slides/27-combination.md
+---
+
+---
+src: ./slides/28-limits.md
+---
+
+---
+src: ./slides/29-tshirt.md
+---
+
+---
+src: ./slides/30-agentic.md
+---
+
+---
+src: ./slides/31-imitation.md
+---
+
+---
+src: ./slides/32-vla.md
 ---
