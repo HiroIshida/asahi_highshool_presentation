@@ -71,7 +71,7 @@
 .beamer-content img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .beamer-content table { border-collapse: collapse; width: 100%; font-size: inherit; }
 .beamer-content th { text-align: left; color: var(--beamer-navy); font-weight: 600; }
-.beamer-content th, .beamer-content td { padding: .3em .35em; border-bottom: 1px solid var(--beamer-line); }
+.beamer-content th, .beamer-content td { padding: .1em .35em; border-bottom: 1px solid var(--beamer-line); }
 .beamer-content .katex { font-size: 1.08em; }
 .beamer-content .katex-display { margin: .35em 0; }
 .beamer-content pre { font-size: 32px; line-height: 1.5; padding: 20px; background: var(--beamer-tint); }

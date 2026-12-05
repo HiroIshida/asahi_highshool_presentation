@@ -22,3 +22,40 @@
 .pendulum-support, .pendulum-rod { stroke: var(--beamer-navy); stroke-width: 5; }
 .pendulum-bob { fill: var(--beamer-blue); }
 .simulation-time { fill: var(--beamer-text); font-size: 30px; }
+.arm-configuration, .random-tree { width: 100%; min-height: 0; }
+.arm-configuration svg { display: block; width: 100%; height: 420px; }
+.random-tree svg { display: block; width: 100%; height: 400px; }
+.arm-configuration text, .random-tree text { fill: var(--beamer-text); font-size: 36px; }
+.arm-base { stroke: var(--beamer-navy); stroke-width: 6; }
+.arm-link { fill: none; stroke: var(--beamer-blue); stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; }
+.arm-joint { fill: var(--beamer-navy); }
+.space-frame { fill: var(--beamer-tint); stroke: var(--beamer-line); stroke-width: 2; }
+.space-axis { stroke: var(--beamer-muted); stroke-width: 1.5; }
+.space-point, .tree-start { fill: var(--beamer-navy); }
+.tree-obstacle { fill: var(--beamer-muted); }
+.tree-branches { fill: none; stroke: var(--beamer-blue); stroke-width: 2; }
+.tree-route { fill: none; stroke: var(--beamer-alert); stroke-width: 8; stroke-linejoin: round; }
+.tree-goal { fill: var(--beamer-alert); }
+.go-tree { width: 100%; min-height: 0; }
+.go-tree svg { display: block; width: 100%; height: 500px; }
+.go-tree text { fill: var(--beamer-text); font-size: 36px; }
+.go-tree .go-rate { text-anchor: middle; }
+.go-tree .go-value { font-weight: 700; }
+.go-tree text.chosen { fill: var(--beamer-alert); font-weight: 700; }
+.go-edge { fill: none; stroke: var(--beamer-muted); stroke-width: 3; }
+.go-edge.chosen { stroke: var(--beamer-alert); stroke-width: 8; }
+.go-board rect { fill: #e8c98f; stroke: #8b6a35; stroke-width: 2; }
+.go-board path { stroke: #6f5530; stroke-width: 1.5; }
+.go-board .black { fill: #17191c; }
+.go-board .white { fill: white; stroke: #44484e; stroke-width: 1.5; }
+.go-board .latest { stroke: var(--beamer-alert); stroke-width: 4; }
+.go-board.chosen rect { stroke: var(--beamer-alert); stroke-width: 8; }
+.go-tree .interactive-controls output { font-size: var(--beamer-body); }
+.go-tree .interactive-controls button:disabled { opacity: .4; }
+.image-contrast { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 160px; margin: auto 0; }
+.image-contrast figure { display: flex; flex-direction: column; gap: 8px; justify-self: end; }
+.image-contrast figure:last-child { justify-self: start; }
+.beamer-content .image-contrast figure:last-child img { object-position: center 80%; }
+.beamer-content .image-contrast img { display: block; width: 420px; height: 430px; object-fit: cover; }
+.image-contrast figcaption { font-size: var(--beamer-meta); color: var(--beamer-muted); text-align: center; }
+.contrast-message { grid-column: 1 / -1; text-align: center; white-space: nowrap; }

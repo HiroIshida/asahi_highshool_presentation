@@ -1,5 +1,6 @@
 ---
 layout: video
+section: 学んで動かす
 ---
 
 # お手本からの学習

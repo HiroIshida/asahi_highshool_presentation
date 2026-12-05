@@ -10,41 +10,66 @@ async function visit(page: Page, base: string, slide: number) {
   await page.evaluate(() => document.fonts.ready)
 }
 
-test('移行した4枚の内容・リンク・画像・ナビゲーション', async ({ page }) => {
+test('講演の構成・リンク・画像・ナビゲーション', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await visit(page, lecture, 1)
-  await expect(active(page).locator('h1')).toHaveText('衣類の折りたたみ')
-  await expect(active(page).locator('.page-count')).toHaveText('1 / 4')
-  await expect(active(page).getByRole('link', { name: 'Generalist · GEN-1', exact: true })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=EP_8DAHyqMM')
+  await expect(active(page).locator('h1')).toHaveText('エンジン部品の組み立て')
+  await expect(active(page).locator('.page-count')).toHaveText('1 / 17')
+  await expect(active(page).getByRole('link', { name: 'Generalist · Foundry', exact: true })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=W0QetQnXU4Q')
   expect(await active(page).locator('img').evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
-  await page.keyboard.press('ArrowRight')
+  await expect(active(page).locator('.beamer-nav button')).toHaveText(['盛り上がるロボット', '身近にいないロボット', '計画で動かす', '見る力の進歩', '学んで動かす'])
+  for (const title of ['人型ロボットの蹴りと宙返り', '工場と身の回りの差']) {
+    await page.keyboard.press('PageDown')
+    await expect(active(page).locator('h1')).toHaveText(title)
+  }
+  await active(page).getByRole('button', { name: '計画で動かす', exact: true }).click()
+  await expect(active(page).locator('h1')).toHaveText('囲碁AIの例（先を読んで行動を計画）')
+  for (const title of ['計画に必要なもの', '囲碁と現実世界の違い']) {
+    await page.keyboard.press('PageDown')
+    await expect(active(page).locator('h1')).toHaveText(title)
+    await expect(active(page).locator('tbody tr')).toHaveCount(4)
+  }
+  await active(page).getByRole('button', { name: '学んで動かす', exact: true }).click()
   await expect(active(page).locator('h1')).toHaveText('お手本からの学習')
   await expect(active(page).getByRole('link', { name: 'Generalist · GEN-1.5', exact: true })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=1cllCVK-9lo')
-  await active(page).getByRole('button', { name: '人間とAIの難しさ', exact: true }).click()
-  await expect(active(page).locator('li')).toHaveText(['囲碁で世界王者に勝つ', '都市部で車を運転する', 'Tシャツを畳む'])
-  await expect(active(page).locator('.beamer-nav [aria-current="true"]')).toHaveText('人間とAIの難しさ')
-  expect(await active(page).locator('li').first().evaluate(el => getComputedStyle(el).fontSize)).toBe('86px')
   await page.keyboard.press('PageDown')
-  await expect(active(page).locator('h1')).toHaveText('AI・ロボットの進歩')
-  await expect(active(page).locator('tbody tr')).toHaveText([
-    /2016年\s*囲碁で世界王者イ・セドルに勝利（AlphaGo）/,
-    /2020年\s*都市部で無人タクシーを一般公開（Waymo）/,
-    /2024年\s*ロボットがTシャツを畳む（π₀）/,
-  ])
-  await expect(active(page).getByRole('link', { name: '（AlphaGo）', exact: true })).toHaveAttribute('href', 'https://deepmind.google/research/alphago/')
-  await expect(active(page).getByRole('link', { name: '（Waymo）', exact: true })).toHaveAttribute('href', 'https://waymo.com/blog/2020/10/waymo-is-opening-its-fully-driverless-service-in-phoenix/')
-  await expect(active(page).getByRole('link', { name: '（π₀）', exact: true })).toHaveAttribute('href', 'https://www.pi.website/blog/pi0')
-  await expect(active(page).getByText('モラベックのパラドックス')).toBeVisible()
+  await expect(active(page).locator('h1')).toHaveText('VLA：言葉で動くロボット')
   await expect(active(page).getByRole('button', { name: '次のスライド', exact: true })).toBeDisabled()
-  await page.keyboard.press('PageUp')
-  await expect(active(page).locator('.page-count')).toHaveText('3 / 4')
   expect(errors).toEqual([])
+})
+
+test('腕の姿勢の操作と経路探索の完了・リセット', async ({ page }) => {
+  await visit(page, lecture, 9)
+  const point = active(page).locator('.space-point')
+  const before = await point.getAttribute('cx')
+  await active(page).getByRole('slider', { name: /関節1/ }).fill('120')
+  await expect(point).not.toHaveAttribute('cx', before!)
+  await visit(page, lecture, 10)
+  await expect(active(page).locator('.tree-route')).toHaveCount(0)
+  await active(page).getByRole('button', { name: '開始', exact: true }).click()
+  await expect(active(page).locator('.tree-route')).toHaveCount(1, { timeout: 20000 })
+  await active(page).getByRole('button', { name: 'リセット', exact: true }).click()
+  await expect(active(page).locator('.tree-route')).toHaveCount(0)
+})
+
+test('囲碁の探索の木：段階表示とリセット', async ({ page }, testInfo) => {
+  await visit(page, lecture, 4)
+  const boards = active(page).locator('.go-board')
+  await expect(boards).toHaveCount(1)
+  const next = active(page).getByRole('button', { name: '次へ', exact: true })
+  for (let i = 0; i < 5; i++) await next.click()
+  await expect(next).toBeDisabled()
+  await expect(boards).toHaveCount(10)
+  await expect(active(page).locator('.go-value.chosen')).toHaveText('62%')
+  await page.screenshot({ path: testInfo.outputPath('go-tree.png') })
+  await active(page).getByRole('button', { name: 'リセット', exact: true }).click()
+  await expect(boards).toHaveCount(1)
 })
 
 test('旧HTMLのフラグメントリンク・全画面', async ({ page }) => {
   await page.goto(`${lecture}/index.html#slide-3`)
-  await expect(active(page).locator('.page-count')).toHaveText('3 / 4')
+  await expect(active(page).locator('.page-count')).toHaveText('3 / 17')
   await active(page).getByRole('button', { name: '全画面を切り替え' }).click()
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true)
   await active(page).getByRole('button', { name: '全画面を切り替え' }).click()
@@ -54,7 +79,7 @@ test('旧HTMLのフラグメントリンク・全画面', async ({ page }) => {
 test('YouTubeはクリック時に読み込み、離れると停止', async ({ page }) => {
   // Test our embed lifecycle independently of YouTube availability / consent UI.
   await page.route('https://www.youtube.com/embed/**', route => route.fulfill({ contentType: 'text/html', body: '<p>Video test fixture</p>' }))
-  for (const [slide, id] of [[1, 'EP_8DAHyqMM'], [2, '1cllCVK-9lo']] as const) {
+  for (const [slide, id] of [[1, 'W0QetQnXU4Q'], [2, 'JZllfrHRc4g'], [16, '1cllCVK-9lo']] as const) {
     await visit(page, lecture, slide)
     await expect(page.locator('.youtube-player iframe')).toHaveCount(0)
     await active(page).getByRole('button', { name: /^動画を再生：/ }).click()
@@ -64,7 +89,7 @@ test('YouTubeはクリック時に読み込み、離れると停止', async ({ p
   }
 })
 
-for (const [base, count, name] of [[lecture, 4, '講演'], [examples, 11, '機能サンプル']] as const) {
+for (const [base, count, name] of [[lecture, 17, '講演'], [examples, 11, '機能サンプル']] as const) {
   test(`${name}の全ページ：16:9の組版・素材・実行エラー`, async ({ page }, testInfo) => {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
