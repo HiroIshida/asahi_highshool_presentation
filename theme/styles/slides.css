@@ -48,7 +48,7 @@
 .beamer-content h1 {
   margin: 0 0 10px;
   padding: 0 0 16px;
-  color: var(--beamer-navy);
+  color: var(--beamer-heading);
   font-size: var(--beamer-title);
   font-weight: 700;
   line-height: 1.25;

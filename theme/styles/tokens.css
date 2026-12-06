@@ -2,6 +2,7 @@
   --beamer-navy: var(--slidev-theme-navy, #173655);
   --beamer-blue: var(--slidev-theme-accent, #286899);
   --beamer-text: #202d3a;
+  --beamer-heading: #000;
   --beamer-muted: #526274;
   --beamer-line: #ccd7e1;
   --beamer-tint: #f0f5fa;
