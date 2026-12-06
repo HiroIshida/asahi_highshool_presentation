@@ -15,7 +15,7 @@ test('講演の構成・リンク・画像・ナビゲーション', async ({ pa
   page.on('pageerror', error => errors.push(error.message))
   await visit(page, lecture, 1)
   await expect(active(page).locator('h1')).toHaveText('エンジン部品の組み立て')
-  await expect(active(page).locator('.page-count')).toHaveText('1 / 51')
+  await expect(active(page).locator('.page-count')).toHaveText('1 / 53')
   await expect(active(page).getByRole('link', { name: 'youtu.be/W0QetQnXU4Q', exact: true })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=W0QetQnXU4Q')
   expect(await active(page).locator('img').evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
   await expect(active(page).locator('.beamer-nav button')).toHaveText(['盛り上がるロボット', '身近にいないロボット', '探索という考え方', '2つの方法', '探索で動かす', '学んで動かす'])
@@ -225,7 +225,7 @@ test('search tree grows only after play, and stops at the end of a reset', async
 
 test('旧HTMLのフラグメントリンク・全画面', async ({ page }) => {
   await page.goto(`${lecture}/index.html#slide-3`)
-  await expect(active(page).locator('.page-count')).toHaveText('3 / 51')
+  await expect(active(page).locator('.page-count')).toHaveText('3 / 53')
   await active(page).getByRole('button', { name: '全画面を切り替え' }).click()
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true)
   await active(page).getByRole('button', { name: '全画面を切り替え' }).click()
@@ -245,7 +245,7 @@ test('YouTubeはクリック時に読み込み、離れると停止', async ({ p
   }
 })
 
-for (const [base, count, name] of [[lecture, 51, '講演'], [examples, 12, '機能サンプル']] as const) {
+for (const [base, count, name] of [[lecture, 53, '講演'], [examples, 12, '機能サンプル']] as const) {
   test(`${name}の全ページ：16:9の組版・素材・実行エラー`, async ({ page }, testInfo) => {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))

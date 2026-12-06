@@ -170,6 +170,14 @@ src: ./slides/39-pi-laundry.md
 ---
 
 ---
+src: ./slides/39-atlas-teleop.md
+---
+
+---
+src: ./slides/39-atlas-lbm.md
+---
+
+---
 src: ./slides/40-handheld-data.md
 ---
 
