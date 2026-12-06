@@ -23,8 +23,8 @@ GOAL = (120.0, 45.0)
 SOLVABLE = [(120.0, 10.0), (140.0, 110.0)]  # the experience can be adapted
 # Two groups of goals the experience cannot be adapted to: SQP does not converge and the path keeps crossing
 # an obstacle. Each group gets one new experience (an RRT route to a goal inside the group), which solves them.
-GROUP_A, EXPERIENCE_A = [(40.0, -40.0), (20.0, -30.0)], (30.0, -35.0)
-GROUP_B, EXPERIENCE_B = [(-100.0, -60.0), (-80.0, -40.0)], (-90.0, -50.0)
+GROUP_A, EXPERIENCE_A = [(55.0, -55.0), (10.0, -20.0)], (30.0, -35.0)
+GROUP_B, EXPERIENCE_B = [(-120.0, -70.0), (-60.0, -20.0)], (-90.0, -45.0)
 SEED, STEP, MARGIN = 26, 10.0, 4.0
 WAYPOINTS = 40
 WAYPOINTS_NEW = 80  # the new experiences go around the obstacles, so they need finer waypoints
