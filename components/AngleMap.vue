@@ -7,7 +7,9 @@ const props = withDefaults(defineProps<{
   painted?: number
   ends?: boolean
   endLabels?: boolean
-}>(), { painted: Infinity, ends: false, endLabels: false })
+  /** The names of the two axes (joint 1, joint 2). */
+  axisLabels?: boolean
+}>(), { painted: Infinity, ends: false, endLabels: false, axisLabels: true })
 const emit = defineEmits<{ pick: [pose: Pose] }>()
 const rows = 2 * limits[1] / cell
 
@@ -50,8 +52,8 @@ function pick(event: PointerEvent) {
         <text class="endpoint-label goal" :x="goal[0] + limits[0]" :y="limits[1] - goal[1] - 16" text-anchor="middle">ゴール</text>
       </template>
     </template>
-    <text class="coordinate-axis-label" x="354" :y="limits[1] + 24" text-anchor="end">x（関節1の角度）</text>
-    <text class="coordinate-axis-label" :x="limits[0] + 12" y="25">y（関節2の角度）</text>
+    <text v-if="axisLabels" class="coordinate-axis-label" x="354" :y="limits[1] + 24" text-anchor="end">x（関節1の角度）</text>
+    <text v-if="axisLabels" class="coordinate-axis-label" :x="limits[0] + 12" y="25">y（関節2の角度）</text>
     <text :x="limits[0] - 8" :y="limits[1] + 22" text-anchor="end">0</text>
   </svg>
 </template>

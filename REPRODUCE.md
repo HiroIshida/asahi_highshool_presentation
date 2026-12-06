@@ -97,7 +97,7 @@ uv run --no-project --with imageio-ffmpeg==0.6.0 --with numpy python -I scripts/
 
 ## SQP で解き直す図の素材
 
-「ゴールが変わっても、経験からSQPで解き直す」の黄色い道は、`sqp_replan/` が SciPy（SLSQP）で計算して
+「ゴールが変わっても、経験からSQPで解き直す」「経験から解けない問題」「経験を追加すると解ける」の黄色い道は、`sqp_replan/` が SciPy（SLSQP）で計算して
 `lib/sqp-replan.json` に保存する。RRT の木も同じプログラムが作り、`lib/rrt-tree.json` に保存する。
 スライドは保存した値を読むだけで、会場で探索も最適化も実行しない。手で編集しない。必要なものは uv だけ。
 
@@ -107,4 +107,4 @@ npm run assets:sqp
 
 RRT の乱数の種は 26。腕・障害物（3つ）・開始と目標の数値を
 `lib/armMap.ts` で変えたら、`sqp_replan/sqp_replan.py` の同じ数値も変えて作り直す。新しいゴールは
-`NEW_GOALS`（4つの例。各例の「解ける／解けない」の期待も書き、結果が違えば作り直しが止まる）、最適化の最大回数は `maxiter`（20）。
+`SOLVABLE`（解ける例）、`GROUP_A`・`GROUP_B`（解けない2グループのゴール）、各グループの追加経験のゴール `EXPERIENCE_A`・`EXPERIENCE_B`（各例の「解ける／解けない」の期待も確かめ、結果が違えば作り直しが止まる）、最適化の最大回数は `maxiter`（20）。

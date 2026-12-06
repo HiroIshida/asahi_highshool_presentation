@@ -139,7 +139,7 @@
 .space-box { fill: none; stroke: var(--beamer-line); stroke-width: 1.5; }
 .space-guide { fill: none; stroke: var(--beamer-blue); stroke-width: 3; stroke-dasharray: 8 7; }
 /* the map of joint angles and its corresponding arm postures */
-.angle-lesson { --arm-goal: #148c46; --obstacle0: #b4504f; --obstacle1: #7a5aa6; --obstacle2: #2a8f8f; display: flex; gap: 32px; width: 100%; min-height: 0; margin: 0; }
+.angle-lesson { --arm-goal: #148c46; --obstacle0: #000; --obstacle1: #000; --obstacle2: #000; --rrt-tree: #e0605a; --rrt-route: #d4101f; display: flex; gap: 32px; width: 100%; min-height: 0; margin: 0; }
 .angle-lesson .panel > span { display: block; margin-bottom: 10px; font-size: 40px; text-align: center; }
 .angle-lesson .arm-view { display: block; width: 480px; height: 520px; }
 .angle-lesson .angle-map { display: block; width: 624px; height: 520px; overflow: visible; touch-action: none; user-select: none; }
@@ -149,6 +149,9 @@
 .angle-lesson .obstacle0 { fill: var(--obstacle0); background: var(--obstacle0); }
 .angle-lesson .obstacle1 { fill: var(--obstacle1); background: var(--obstacle1); }
 .angle-lesson .obstacle2 { fill: var(--obstacle2); background: var(--obstacle2); }
+/* the obstacles are coloured only where the map is painted by the scan; elsewhere they are all black */
+.angle-lesson.map-paint { --obstacle0: #b4504f; --obstacle1: #7a5aa6; --obstacle2: #2a8f8f; }
+.angle-lesson:not(.map-paint) .obstacle.touched { stroke: var(--beamer-alert); stroke-width: 6; }
 .angle-lesson .obstacle.touched { stroke: var(--beamer-text); stroke-width: 6; }
 .angle-lesson .ghost { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 6; stroke-dasharray: 2 12; }
 .angle-lesson .ghost.hand { stroke-width: 3; stroke-dasharray: none; }
@@ -183,13 +186,14 @@
 .angle-lesson .cursor { fill: var(--beamer-blue); fill-opacity: .35; }
 .angle-lesson .tried { stroke: var(--beamer-navy); stroke-width: 2; }
 .angle-lesson .tried.free { fill: white; }
-.angle-lesson .branches { fill: none; stroke: var(--beamer-muted); stroke-width: 1.4; }
-.angle-lesson .route { fill: none; stroke: var(--beamer-blue); stroke-width: 3.5; stroke-linejoin: round; }
-.angle-lesson .experience { fill: none; stroke: var(--beamer-muted); stroke-width: 3; stroke-linejoin: round; }
+.angle-lesson .branches { fill: none; stroke: var(--rrt-tree); stroke-width: 1.4; }
+.angle-lesson .route { fill: none; stroke: var(--rrt-route); stroke-width: 4; stroke-linejoin: round; }
+.angle-lesson .experience { fill: none; stroke: var(--rrt-route); stroke-width: 3; stroke-linejoin: round; }
+.angle-lesson .other-experience { fill: none; stroke: var(--rrt-tree); stroke-width: 3; stroke-linejoin: round; opacity: .55; }
 .angle-lesson .past, .angle-lesson .replanned { fill: none; stroke: #f2b600; stroke-linejoin: round; stroke-linecap: round; }
 .angle-lesson .past { stroke-width: 3.5; }
 .angle-lesson .replanned { stroke-width: 4.5; }
-.angle-lesson .old-goal { fill: white; stroke: var(--beamer-muted); stroke-width: 2.5; }
+.angle-lesson .old-goal { fill: white; stroke: var(--rrt-route); stroke-width: 2.5; }
 .angle-lesson .reach { fill: none; stroke: #c46a00; stroke-width: 1.8; stroke-dasharray: 5 4; }
 .angle-lesson .candidate { fill: none; stroke: #c46a00; stroke-width: 4.5; stroke-linecap: round; }
 .angle-lesson .candidate.rejected { stroke-dasharray: 3 6; }
@@ -200,10 +204,10 @@
 .angle-lesson figcaption p { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
 .angle-lesson figcaption i { width: 28px; height: 28px; border-radius: 50%; }
 .angle-lesson figcaption i.start { background: var(--beamer-navy); }
-.angle-lesson figcaption i.before { background: var(--beamer-muted); }
+.angle-lesson figcaption i.before { background: var(--rrt-route); }
+.angle-lesson figcaption i.other { background: var(--rrt-tree); opacity: .55; }
 .angle-lesson figcaption i.after { background: #f2b600; }
 .angle-lesson figcaption i.goal { background: var(--arm-goal); }
-.angle-lesson figcaption i.obstacle0 + i.obstacle1, .angle-lesson figcaption i.obstacle1 + i.obstacle2 { margin-left: -6px; }
 .angle-lesson figcaption output { display: block; min-height: 3em; line-height: 1.5; }
 .angle-lesson figcaption output span { white-space: pre-line; }
 .angle-lesson figcaption ol { margin: 0 0 12px; padding-left: 1.4em; list-style: decimal; line-height: 1.8; }

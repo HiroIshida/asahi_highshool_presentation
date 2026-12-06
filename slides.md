@@ -122,6 +122,14 @@ src: ./slides/28-sqp-replan.md
 ---
 
 ---
+src: ./slides/28-sqp-unsolved.md
+---
+
+---
+src: ./slides/28-sqp-library.md
+---
+
+---
 src: ./slides/29-experience-library.md
 ---
 

@@ -19,10 +19,15 @@ LIMITS = (180.0, 150.0)
 OBSTACLES = [(28.0, 158.0, 28.0), (-168.0, 62.0, 24.0), (130.0, -80.0, 18.0)]  # x, y, r
 START = (10.0, 35.0)
 GOAL = (120.0, 45.0)
-# Four cases: the goal is moved elsewhere. The last two are on the other side of the obstacles, where the
-# experience cannot be adapted: SQP does not converge and the path keeps crossing the obstacle.
-NEW_GOALS = [((120.0, 10.0), True), ((140.0, 110.0), True), ((40.0, -40.0), False), ((-100.0, -60.0), False)]
-SEED, STEP, WAYPOINTS, MARGIN = 26, 10.0, 40, 4.0
+# Where the experience (the RRT route to GOAL) is re-solved for a new goal.
+SOLVABLE = [(120.0, 10.0), (140.0, 110.0)]  # the experience can be adapted
+# Two groups of goals the experience cannot be adapted to: SQP does not converge and the path keeps crossing
+# an obstacle. Each group gets one new experience (an RRT route to a goal inside the group), which solves them.
+GROUP_A, EXPERIENCE_A = [(40.0, -40.0), (20.0, -30.0)], (30.0, -35.0)
+GROUP_B, EXPERIENCE_B = [(-100.0, -60.0), (-80.0, -40.0)], (-90.0, -50.0)
+SEED, STEP, MARGIN = 26, 10.0, 4.0
+WAYPOINTS = 40
+WAYPOINTS_NEW = 80  # the new experiences go around the obstacles, so they need finer waypoints
 
 
 def seg_distance(p, a, b):
@@ -66,13 +71,13 @@ def seeded_random(seed):
     return random
 
 
-def rrt():
-    """Same RRT as the one that was in lib/armMap.ts (seed 26): every trial, and the tree that grew."""
+def rrt(goal=GOAL):
+    """RRT (seed 26) from the start to `goal`: every trial, and the tree that grew."""
     random = seeded_random(SEED)
     nodes, parents, trials = [START], [-1], []
     reached = False
     while len(nodes) < 3000:
-        target = GOAL if random() < 0.05 else ((random() * 2 - 1) * LIMITS[0], (random() * 2 - 1) * LIMITS[1])
+        target = goal if random() < 0.05 else ((random() * 2 - 1) * LIMITS[0], (random() * 2 - 1) * LIMITS[1])
         dist = [math.hypot(target[0] - n[0], target[1] - n[1]) for n in nodes]
         parent = int(np.argmin(dist))
         if dist[parent] == 0:
@@ -86,8 +91,8 @@ def rrt():
             continue
         nodes.append(nxt)
         parents.append(parent)
-        if math.hypot(GOAL[0] - nxt[0], GOAL[1] - nxt[1]) <= STEP and motion_free(nxt, GOAL):
-            nodes.append(GOAL)
+        if math.hypot(goal[0] - nxt[0], goal[1] - nxt[1]) <= STEP and motion_free(nxt, goal):
+            nodes.append(goal)
             parents.append(len(nodes) - 2)
             reached = True
             break
@@ -149,20 +154,30 @@ def main():
             "nodes": [{"pose": r(n), "parent": p} for n, p in zip(nodes, parents)],
             "trials": [{"target": r(t["target"]), "parent": t["parent"], "next": r(t["next"]), "added": t["added"]} for t in trials],
         }, f, separators=(",", ":"))
-    experience = resample(route, WAYPOINTS)
     length = lambda p: np.sum(np.hypot(*np.diff(p, axis=0).T))
     r1 = lambda a: np.round(a, 1).tolist()
-    cases = []
-    for goal, expected in NEW_GOALS:  # the experience is the initial guess; only the goal is new
-        frames, result = solve(experience, goal)
+    experiences = [resample(route, WAYPOINTS)]
+    for goal in (EXPERIENCE_A, EXPERIENCE_B):
+        _, _, _, ok, new_route = rrt(goal)
+        assert ok
+        experiences.append(resample(new_route, WAYPOINTS_NEW))
+
+    def case(experience, goal, expected):
+        frames, _ = solve(experiences[experience], goal)  # the experience is the initial guess; only the goal is new
         ok = all(motion_free(p, q) for p, q in zip(frames[-1][:-1], frames[-1][1:]))
-        print(f"goal {goal}: {len(frames) - 1} iterations, length {length(frames[0]):.0f} -> {length(frames[-1]):.0f}, "
-              f"collision free: {ok}")
-        assert ok == expected, f"{goal}: expected solved={expected}"
-        cases.append({"goal": list(goal), "solved": ok, "frames": [r1(p) for p in frames]})
+        print(f"experience {experience}, goal {goal}: {len(frames) - 1} iterations, "
+              f"length {length(frames[0]):.0f} -> {length(frames[-1]):.0f}, collision free: {ok}")
+        assert ok == expected, f"experience {experience}, goal {goal}: expected solved={expected}"
+        return {"goal": list(goal), "experience": experience, "solved": ok, "frames": [r1(p) for p in frames]}
+
+    scenes = {
+        "solvable": [case(0, g, True) for g in SOLVABLE],
+        "unsolved": [case(0, g, False) for g in GROUP_A + GROUP_B],
+        "library": [case(1, g, True) for g in GROUP_A] + [case(2, g, True) for g in GROUP_B],
+    }
     print(f"RRT: {len(trials)} trials, route of {len(route)} nodes, reached: {reached}")
     with open(sqp_out, "w") as f:
-        json.dump({"experience": r1(experience), "cases": cases}, f, separators=(",", ":"))
+        json.dump({"experiences": [r1(e) for e in experiences], "scenes": scenes}, f, separators=(",", ":"))
 
 
 if __name__ == "__main__":

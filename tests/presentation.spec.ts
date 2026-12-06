@@ -15,7 +15,7 @@ test('講演の構成・リンク・画像・ナビゲーション', async ({ pa
   page.on('pageerror', error => errors.push(error.message))
   await visit(page, lecture, 1)
   await expect(active(page).locator('h1')).toHaveText('エンジン部品の組み立て')
-  await expect(active(page).locator('.page-count')).toHaveText('1 / 48')
+  await expect(active(page).locator('.page-count')).toHaveText('1 / 50')
   await expect(active(page).getByRole('link', { name: 'youtu.be/W0QetQnXU4Q', exact: true })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=W0QetQnXU4Q')
   expect(await active(page).locator('img').evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
   await expect(active(page).locator('.beamer-nav button')).toHaveText(['盛り上がるロボット', '身近にいないロボット', '探索という考え方', '2つの方法', '探索で動かす', '学んで動かす'])
@@ -104,29 +104,39 @@ test('angle map: obstacles are painted, RRT grows by itself, the arm follows the
 
   await visit(page, lecture, 29)
   const tightened = active(page).locator('.angle-map .replanned')
+  const result = active(page).locator('.result')
   await expect(tightened).toHaveCount(0)
   await button('開始').click()
-  await expect(active(page).locator('output')).toHaveText('例 1／4　最適化 20回目', { timeout: 15000 })
+  await expect(active(page).locator('output')).toHaveText('例 1／2　最適化 20回目', { timeout: 15000 })
   await expect(tightened).toHaveCount(1)
+  await expect(result).toHaveText('　')
   const goal1 = await active(page).locator('.angle-map .end.goal').getAttribute('cx')
   await button('次の例').click()
-  await expect(active(page).locator('output')).toHaveText('例 2／4　最適化 0回目')
+  await expect(active(page).locator('output')).toHaveText('例 2／2　最適化 0回目')
   await expect(tightened).toHaveCount(0)
   await expect(active(page).locator('.angle-map .end.goal')).not.toHaveAttribute('cx', goal1!)
+
+  // the experience cannot be adapted to these goals: the path keeps crossing an obstacle
+  await visit(page, lecture, 30)
+  await expect(active(page).locator('output')).toHaveText('例 1／4　最適化 0回目')
   await button('開始').click()
-  await expect(active(page).locator('output')).toHaveText('例 2／4　最適化 20回目', { timeout: 15000 })
-  await expect(active(page).locator('.result')).toHaveText('　')
+  await expect(result).toHaveText('ぶつかったまま：解けない', { timeout: 15000 })
   await button('次の例').click()
+  await button('次の例').click()
+  await expect(active(page).locator('output')).toHaveText('例 3／4　最適化 0回目')
+
+  // with an added experience for each group, the same goals are solved
+  await visit(page, lecture, 31)
+  await expect(active(page).locator('.other-experience')).toHaveCount(2)
   await button('開始').click()
-  await expect(active(page).locator('.result')).toHaveText('ぶつかったまま：解けない', { timeout: 15000 })
-  await button('次の例').click()
-  await expect(active(page).locator('output')).toHaveText('例 4／4　最適化 0回目')
+  await expect(active(page).locator('output')).toHaveText('例 1／4　最適化 20回目', { timeout: 15000 })
+  await expect(result).toHaveText('　')
   await button('リセット').click()
   await expect(tightened).toHaveCount(0)
 })
 
 test('function fit: the line learns the examples and can be reset', async ({ page }) => {
-  await visit(page, lecture, 33)
+  await visit(page, lecture, 35)
   const output = active(page).locator('output')
   await expect(output).toContainText('y = 0.5x + 8.0')
   await active(page).getByRole('button', { name: '学習', exact: true }).click()
@@ -136,7 +146,7 @@ test('function fit: the line learns the examples and can be reset', async ({ pag
 })
 
 test('robot data: plays only after a click, and the angles follow the video', async ({ page }) => {
-  await visit(page, lecture, 35)
+  await visit(page, lecture, 37)
   const data = active(page).locator('.robot-data')
   await expect(data).toHaveAttribute('data-sample', '0')
   expect(await data.locator('video').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true)
@@ -203,7 +213,7 @@ test('search tree grows only after play, and stops at the end of a reset', async
 
 test('旧HTMLのフラグメントリンク・全画面', async ({ page }) => {
   await page.goto(`${lecture}/index.html#slide-3`)
-  await expect(active(page).locator('.page-count')).toHaveText('3 / 48')
+  await expect(active(page).locator('.page-count')).toHaveText('3 / 50')
   await active(page).getByRole('button', { name: '全画面を切り替え' }).click()
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true)
   await active(page).getByRole('button', { name: '全画面を切り替え' }).click()
@@ -223,7 +233,7 @@ test('YouTubeはクリック時に読み込み、離れると停止', async ({ p
   }
 })
 
-for (const [base, count, name] of [[lecture, 48, '講演'], [examples, 12, '機能サンプル']] as const) {
+for (const [base, count, name] of [[lecture, 50, '講演'], [examples, 12, '機能サンプル']] as const) {
   test(`${name}の全ページ：16:9の組版・素材・実行エラー`, async ({ page }, testInfo) => {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))

@@ -63,7 +63,7 @@ function pick(chosen: Pose) {
     <figcaption>
       <p><i class="start" />スタート</p>
       <p><i class="goal" />ゴール</p>
-      <p><i class="obstacle0" /><i class="obstacle1" /><i class="obstacle2" />障害物</p>
+      <p><i class="obstacle0" />障害物</p>
       <div class="interactive-controls">
         <button type="button" :aria-pressed="running" @click="toggle">{{ running ? '一時停止' : '開始' }}</button>
         <button type="button" @click="reset">リセット</button>
