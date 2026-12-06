@@ -120,7 +120,7 @@
 .search-growth .interactive-controls button { padding-block: 4px; }
 .branch-plan { --plate-ink: #33271b; --plate-new: #1677c8; display: flex; align-items: center; gap: 28px; width: 100%; min-height: 0; margin: 0; }
 .branch-plan .panel > span { display: block; margin-top: 10px; font-size: var(--beamer-body); text-align: center; }
-.branch-plan svg { display: block; width: 580px; height: 520px; }
+.branch-plan svg { display: block; width: 620px; height: 520px; }
 .branch-plan > b { font-size: 80px; color: var(--plate-new); }
 .branch-plan .panel .media-player, .branch-plan video { display: block; width: 757px; height: 520px; object-fit: contain; }
 .branch-plan .rest { fill: none; stroke: var(--plate-ink); stroke-opacity: .22; stroke-width: 1; }
@@ -208,9 +208,9 @@
 .function-fit input { flex: 1; min-width: 0; }
 .function-fit .interactive-controls { gap: 16px; margin-top: 24px; }
 .function-fit .interactive-controls button { flex: 1; }
-.function-examples { display: grid; grid-template-columns: 340px 110px 1fr 110px 340px; grid-template-rows: 62px repeat(3, 156px); column-gap: 0; row-gap: 10px; align-items: center; justify-items: center; width: 100%; margin: auto 0; font-size: var(--beamer-body); }
+.function-examples { display: grid; grid-template-columns: 280px 70px 1fr 70px 400px; grid-template-rows: 62px repeat(3, 156px); column-gap: 0; row-gap: 10px; align-items: center; justify-items: center; width: 100%; margin: auto 0; font-size: var(--beamer-body); }
 .beamer-content:has(> .sources) .function-examples { grid-template-rows: 62px repeat(3, 142px); row-gap: 8px; }
-.beamer-content:has(> .sources) .function-examples svg { height: 134px; }
+.beamer-content:has(> .sources) .function-examples img { height: 134px; }
 .function-examples .head { align-self: end; color: var(--beamer-navy); }
 .function-examples .input { grid-column: 1; }
 .function-examples .in { grid-column: 2; }
@@ -223,15 +223,13 @@
 .function-examples .third { grid-row: 4; }
 .function-examples i { font-style: normal; color: var(--beamer-blue); font-size: var(--beamer-quiz); }
 .function-examples div.box { display: flex; flex-direction: column; align-items: center; justify-content: center; align-self: stretch; justify-self: stretch; border-width: 5px; border-style: solid; border-radius: 14px; line-height: 1.35; }
-.function-examples .box span { font-weight: 700; }
 .function-examples .written { border-color: var(--beamer-blue); background: var(--beamer-tint); }
-.function-examples .written span { color: var(--beamer-blue); }
-.function-examples .learned { grid-row: 3 / 5; border-color: #c46a00; background: #fff7ec; }
-.function-examples .learned span { color: #9a5200; }
-.function-examples svg { width: 175px; height: 146px; }
-.function-examples .cat { fill: #f2c38b; stroke: var(--beamer-navy); stroke-width: 4; stroke-linejoin: round; }
-.function-examples .face { fill: none; stroke: var(--beamer-navy); stroke-width: 4; stroke-linecap: round; }
-.function-examples img { display: block; width: 280px; height: 154px; object-fit: cover; }
+.function-examples .learned { border-color: #c46a00; background: #fff7ec; }
+
+.function-examples div.box { line-height: 1.1; }
+.function-examples .box span { white-space: nowrap; }
+.function-examples img { display: block; width: 260px; height: 146px; object-fit: cover; }
+.function-examples img.robot { width: 195px; }
 .robot-data { width: 100%; min-height: 0; margin: auto 0; }
 .robot-data-flow { display: flex; align-items: flex-start; justify-content: space-between; }
 .robot-data .camera p { margin: 0 0 8px; text-align: center; font-size: 36px; font-weight: 700; line-height: 1.2; color: var(--beamer-navy); }

@@ -130,18 +130,6 @@ src: ./slides/31-function-fit.md
 ---
 
 ---
-src: ./slides/32-network.md
----
-
----
-src: ./slides/33-network-1-5.md
----
-
----
-src: ./slides/34-network-1-10.md
----
-
----
 src: ./slides/35-network-size.md
 ---
 
