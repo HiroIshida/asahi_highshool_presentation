@@ -38,7 +38,7 @@ const others = computed(() => library.value ? experiences.filter((_, i) => i !==
 // every earlier iteration stays on the map like a haze: the older, the fainter (but never gone)
 const past = computed(() => Array.from({ length: round.value }, (_, i) => ({
   d: path(frames.value[i]!),
-  opacity: Math.max(0.08, 0.35 * 0.8 ** (round.value - 1 - i)),
+  opacity: Math.max(0.16, 0.7 * 0.8 ** (round.value - 1 - i)),
 })))
 const now = computed(() => path(frames.value[round.value]!))
 function play() {
