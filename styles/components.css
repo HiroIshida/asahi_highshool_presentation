@@ -190,8 +190,7 @@
 .angle-lesson .route { fill: none; stroke: var(--rrt-route); stroke-width: 4; stroke-linejoin: round; }
 .angle-lesson .experience { fill: none; stroke: var(--rrt-route); stroke-width: 3; stroke-linejoin: round; }
 .angle-lesson .other-experience { fill: none; stroke: var(--rrt-tree); stroke-width: 3; stroke-linejoin: round; opacity: .55; }
-.angle-lesson .past, .angle-lesson .replanned { fill: none; stroke: #f2b600; stroke-linejoin: round; stroke-linecap: round; }
-.angle-lesson .past { stroke-width: 4; }
+.angle-lesson .replanned { fill: none; stroke: #f2b600; stroke-linejoin: round; stroke-linecap: round; }
 .angle-lesson .replanned { stroke-width: 4.5; }
 .angle-lesson .old-goal { fill: white; stroke: var(--rrt-route); stroke-width: 2.5; }
 .angle-lesson .reach { fill: none; stroke: #c46a00; stroke-width: 1.8; stroke-dasharray: 5 4; }

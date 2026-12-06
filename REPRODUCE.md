@@ -107,4 +107,4 @@ npm run assets:sqp
 
 RRT の乱数の種は 26。腕・障害物（3つ）・開始と目標の数値を
 `lib/armMap.ts` で変えたら、`sqp_replan/sqp_replan.py` の同じ数値も変えて作り直す。新しいゴールは
-`SOLVABLE`（解ける例）、`GROUP_A`・`GROUP_B`（解けない2グループのゴール）、各グループの追加経験のゴール `EXPERIENCE_A`・`EXPERIENCE_B`（各例の「解ける／解けない」の期待も確かめ、結果が違えば作り直しが止まる）、最適化の最大回数は `maxiter`（20）。
+`SOLVABLE`（解ける例）、`GROUP_A`・`GROUP_B`（解けない2グループのゴール）、各グループの追加経験のゴール `EXPERIENCE_A`・`EXPERIENCE_B`（各例の「解ける／解けない」の期待も確かめ、結果が違えば作り直しが止まる）、最適化の最大回数は `maxiter`（40）。

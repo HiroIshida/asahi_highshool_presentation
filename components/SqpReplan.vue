@@ -12,7 +12,7 @@ import AngleMap from './AngleMap.vue'
 // library = the same unsolved goals, each with an added experience of its own group.
 const props = withDefaults(defineProps<{ scene?: 'solvable' | 'unsolved' | 'library' }>(), { scene: 'solvable' })
 const cases = computed(() => record.scenes[props.scene])
-const seconds = 6 // the whole replay
+const seconds = 3 // the whole replay
 const example = ref(0)
 const current = computed(() => cases.value[example.value]!)
 const newGoal = computed(() => current.value.goal as Pose)
@@ -35,11 +35,6 @@ const path = (points: Pose[]) => `M${points.map(p => `${x(p)} ${y(p)}`).join('L'
 const experiences = (record.experiences as Pose[][]).map(route => ({ d: path(route), end: route.at(-1)! }))
 const chosen = computed(() => experiences[current.value.experience]!)
 const others = computed(() => library.value ? experiences.filter((_, i) => i !== current.value.experience) : [])
-// every earlier iteration stays on the map like a haze: the older, the fainter (but never gone)
-const past = computed(() => Array.from({ length: round.value }, (_, i) => ({
-  d: path(frames.value[i]!),
-  opacity: Math.max(0.16, 0.7 * 0.8 ** (round.value - 1 - i)),
-})))
 const now = computed(() => path(frames.value[round.value]!))
 function play() {
   if (position.value >= rounds.value) reset()
@@ -60,7 +55,6 @@ function reset() {
       <AngleMap :axis-labels="false">
         <path v-for="other in others" :key="other.d" class="other-experience" :d="other.d" />
         <path class="experience" :d="chosen.d" />
-        <path v-for="line in past" :key="line.d" class="past" :d="line.d" :style="{ opacity: line.opacity }" />
         <path v-if="round" class="replanned" :d="now" />
         <circle class="end start" :cx="x(start)" :cy="y(start)" r="6" />
         <circle class="old-goal" :cx="x(chosen.end)" :cy="y(chosen.end)" r="6" />

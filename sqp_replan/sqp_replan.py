@@ -138,7 +138,7 @@ def solve(initial, goal):
         bounds=[(-LIMITS[0], LIMITS[0]), (-LIMITS[1], LIMITS[1])] * (len(initial) - 2),  # joint limits (the map)
         constraints=[{"type": "ineq", "fun": constraint}],
         callback=lambda xk: frames.append(path(xk)),
-        options={"maxiter": 20, "ftol": 1e-6},
+        options={"maxiter": 40, "ftol": 1e-6},
     )
     return frames, result
 
