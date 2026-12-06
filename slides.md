@@ -130,6 +130,10 @@ src: ./slides/28-sqp-library.md
 ---
 
 ---
+src: ./slides/28-cover-map.md
+---
+
+---
 src: ./slides/29-experience-library.md
 ---
 

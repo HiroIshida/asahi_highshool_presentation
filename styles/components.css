@@ -189,6 +189,13 @@
 .angle-lesson .branches { fill: none; stroke: var(--rrt-tree); stroke-width: 1.4; }
 .angle-lesson .route { fill: none; stroke: var(--rrt-route); stroke-width: 4; stroke-linejoin: round; }
 .angle-lesson .experience { fill: none; stroke: var(--rrt-route); stroke-width: 3; stroke-linejoin: round; }
+.angle-lesson { --cover0: #3b7dd8; --cover1: #3aa655; --cover2: #e08a1e; }
+.angle-lesson .cover-region { opacity: 0; transition: opacity .6s; shape-rendering: crispEdges; }
+.angle-lesson .cover-region.shown { opacity: .4; }
+.angle-lesson .cover0 { fill: var(--cover0); background: var(--cover0); }
+.angle-lesson .cover1 { fill: var(--cover1); background: var(--cover1); }
+.angle-lesson .cover2 { fill: var(--cover2); background: var(--cover2); }
+.angle-lesson figcaption p.off { opacity: .25; }
 .angle-lesson .other-experience { fill: none; stroke: var(--rrt-tree); stroke-width: 3; stroke-linejoin: round; opacity: .55; }
 .angle-lesson .replanned { fill: none; stroke: #f2b600; stroke-linejoin: round; stroke-linecap: round; }
 .angle-lesson .replanned { stroke-width: 4.5; }
