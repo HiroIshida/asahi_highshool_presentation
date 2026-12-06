@@ -17,6 +17,7 @@ import torch
 from PIL import Image, ImageDraw, ImageFont
 
 import scene
+from beauty import Pretty
 from env import CONTROL_DT
 from pick_env import ACT_DIM, KINDS, OBS_DIM, PickEnv
 from ppo import Policy
@@ -79,18 +80,29 @@ class Tiles:
         return Image.fromarray(self.tile_array(qpos)).resize(TILE, Image.LANCZOS)
 
 
+TILE_CAMERA = dict(lookat=[0.36, 0.0, 0.40], distance=0.75, azimuth=72, elevation=-24)
 FINALE_CAMERA = dict(lookat=[0.27, 0.0, 0.56], distance=0.85, azimuth=70, elevation=-10)
 CAMERA = dict(lookat=[0.26, 0.0, 0.62], distance=1.0, azimuth=70, elevation=-10)
 
 
-def compose(tiles, states, title, subtitle, fonts):
-    image = Image.new("RGB", (COLS * TILE[0], ROWS * TILE[1] + BAR), "#17324f")
+def experience(steps):
+    """Total robot time in the simulator, as a person would live it: steps of 0.04 s, over all worlds."""
+    hours = steps * CONTROL_DT / 3600
+    return f"{hours:.0f} hours" if hours < 72 else f"{hours / 24:.0f} days" if hours >= 24 * 10 else f"{hours / 24:.1f} days"
+
+
+def headline(steps):
+    return f"Total time in the simulator: {experience(steps)}"
+
+
+def compose(tiles, states, text, font):
+    image = Image.new("RGB", (COLS * TILE[0], ROWS * TILE[1] + BAR), "white")
+    gap = 6
     for w in range(COLS * ROWS):
-        image.paste(tiles.tile(states[w]), ((w % COLS) * TILE[0], BAR + (w // COLS) * TILE[1]))
+        tile = Image.fromarray(tiles.tile_array(states[w])).resize((TILE[0] - gap, TILE[1] - gap), Image.LANCZOS)
+        image.paste(tile, ((w % COLS) * TILE[0] + gap // 2, BAR + (w // COLS) * TILE[1] + gap // 2))
     draw = ImageDraw.Draw(image)
-    draw.text((24, 14), title, font=fonts[0], fill="white")
-    width = draw.textlength(subtitle, font=fonts[1])
-    draw.text((image.width - 24 - width, 20), subtitle, font=fonts[1], fill="#9fc3ea")
+    draw.text((image.width / 2, BAR / 2), text, font=font, fill="black", anchor="mm")
     return image
 
 
@@ -109,36 +121,34 @@ def main(args):
         data = simulate(run, stages, args.sim_seconds, args.radius)
         np.savez_compressed(cache, **{f"states_{s}": d["states"] for s, d in data.items()},
                             **{f"steps_{s}": d["steps"] for s, d in data.items()})
+    import beauty  # the matte robot, the glossy floor with the factory ceiling in it
+
+    tile_camera = dict(zip(("lookat", "distance", "azimuth", "elevation"), (args.camera[:3], *args.camera[3:]))) if args.camera else TILE_CAMERA
+    tiles = Pretty(TILE, tile_camera)
     if args.test_frame:
         stage = stages[-1]
         k = min(len(data[stage]["states"]) - 1, int(args.test_frame / CONTROL_DT))
-        big = Tiles(CAMERA, size=(960, 672), scale=1)
-        Image.fromarray(np.asarray(big.tile_array(data[stage]["states"][k, 0]))).save(args.test_out)
+        compose(tiles, data[stage]["states"][k], headline(data[stage]["steps"]), ImageFont.truetype(FONT, 46)).save(args.test_out)
         return
-    fonts = (ImageFont.truetype(FONT, 44), ImageFont.truetype(FONT, 34))
-    tiles = Tiles(CAMERA)
+    font = ImageFont.truetype(FONT, 46)
     frames_per_stage = round(args.stage_seconds * args.fps)
-    writer = imageio.get_writer(args.out, fps=args.fps, codec="libx264", quality=8, macro_block_size=2)
+    writer = imageio.get_writer(args.out, fps=args.fps, codec="libx264", quality=9, macro_block_size=2)
     for stage in stages:
         d = data[stage]
         # the movie shows `speed` seconds of simulated time per second of movie
         for f in range(frames_per_stage):
             k = min(round(f * args.speed / args.fps / CONTROL_DT), len(d["states"]) - 1)
-            title = f"学習 {d['steps'] / 1e6:.1f} Mステップ"
-            sub = f"{args.parallel:,}世界を並列で学習（{COLS * ROWS}個を表示）   ×{args.speed:g}倍速"
-            writer.append_data(np.asarray(compose(tiles, d["states"][k], title, sub, fonts)))
+            writer.append_data(np.asarray(compose(tiles, d["states"][k], headline(d["steps"]), font)))
         print(f"stage {stage} drawn", flush=True)
     if args.finale:  # one world, full screen: started away from the nut, turned all the way down
-        size = (1920, 1080 - BAR)
-        big = Tiles(FINALE_CAMERA, size=size, scale=1)
         states = np.load(args.finale)
-        steps = (args.finale_seconds * args.fps)
-        for f in range(round(steps)):
+        big = Pretty((1920, 1080), beauty.CAMERA)
+        for f in range(round(args.finale_seconds * args.fps)):
             k = min(round(f / args.fps / CONTROL_DT), len(states) - 1)
-            image = Image.new("RGB", (1920, 1080), "#17324f")
-            image.paste(Image.fromarray(big.tile_array(states[k])), (0, BAR))
+            image = Image.fromarray(big.frame(states[k]))
             draw = ImageDraw.Draw(image)
-            draw.text((24, 14), f"離れた位置から開始 → 回し切る   学習 {data[stages[-1]]['steps'] / 1e6:.1f} Mステップ", font=fonts[0], fill="white")
+            draw.text((image.width / 2, BAR / 2), headline(data[stages[-1]]["steps"]), font=font, fill="black",
+                      anchor="mm", stroke_width=4, stroke_fill="white")
             writer.append_data(np.asarray(image))
         print("finale drawn", flush=True)
     writer.close()

@@ -68,7 +68,11 @@ def factory_sky(path, face=768):
     Image.fromarray((np.clip(image, 0, 1) ** (1 / 1.0) * 255).astype(np.uint8)).save(path)
 
 
-def pretty_model():
+def pretty_model(size=SIZE):
+    return mujoco.MjModel.from_xml_string(ET.tostring(pretty_xml(size), encoding="unicode"))
+
+
+def pretty_xml(size=SIZE):
     root = ET.fromstring(scene.build(render=True, floor=True))
     asset, world, visual = root.find("asset"), root.find("worldbody"), root.find("visual")
     for texture in asset.findall("texture"):
@@ -141,33 +145,38 @@ def pretty_model():
         for element in visual.findall(tag):
             visual.remove(element)
     ET.SubElement(visual, "quality", shadowsize="8192", offsamples="16")
-    ET.SubElement(visual, "global", offwidth=str(SIZE[0] * SUPER), offheight=str(SIZE[1] * SUPER))
+    ET.SubElement(visual, "global", offwidth=str(max(1280, size[0] * SUPER)), offheight=str(max(720, size[1] * SUPER)))
     ET.SubElement(visual, "map", shadowclip="3.6", shadowscale=".6", znear=".02", zfar="30", fogstart="2.5", fogend="11")
     ET.SubElement(visual, "rgba", fog=".50 .52 .55 1")
-    return mujoco.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
+    return root
 
 
 class Pretty:
-    def __init__(self):
-        self.model = pretty_model()
+    def __init__(self, size=SIZE, camera=None, vignette=True):
+        self.size = size
+        self.model = pretty_model(size)
         self.data = mujoco.MjData(self.model)
-        self.renderer = mujoco.Renderer(self.model, SIZE[1] * SUPER, SIZE[0] * SUPER)
+        self.renderer = mujoco.Renderer(self.model, size[1] * SUPER, size[0] * SUPER)
         self.option = mujoco.MjvOption()
         self.option.geomgroup[3] = 0
         for g in os.environ.get('BEAUTY_HIDE', '').split():
             self.option.geomgroup[int(g)] = 0
         c = mujoco.MjvCamera()
-        c.lookat[:], c.distance, c.azimuth, c.elevation = CAMERA["lookat"], CAMERA["distance"], CAMERA["azimuth"], CAMERA["elevation"]
+        camera = camera or CAMERA
+        c.lookat[:], c.distance, c.azimuth, c.elevation = camera["lookat"], camera["distance"], camera["azimuth"], camera["elevation"]
         self.camera = c
-        y, x = np.mgrid[0:SIZE[1], 0:SIZE[0]]
-        r = np.hypot((x - SIZE[0] / 2) / (SIZE[0] / 2), (y - SIZE[1] / 2) / (SIZE[1] / 2))
-        self.vignette = (1 - 0.16 * np.clip(r - 0.45, 0, None) ** 1.6)[..., None]
+        y, x = np.mgrid[0:size[1], 0:size[0]]
+        r = np.hypot((x - size[0] / 2) / (size[0] / 2), (y - size[1] / 2) / (size[1] / 2))
+        self.vignette = (1 - (0.16 if vignette else 0) * np.clip(r - 0.45, 0, None) ** 1.6)[..., None]
+
+    def tile_array(self, qpos):
+        return self.frame(qpos)
 
     def frame(self, qpos):
         self.data.qpos[:] = qpos
         mujoco.mj_forward(self.model, self.data)
         self.renderer.update_scene(self.data, camera=self.camera, scene_option=self.option)
-        image = Image.fromarray(self.renderer.render()).resize(SIZE, Image.LANCZOS)
+        image = Image.fromarray(self.renderer.render()).resize(self.size, Image.LANCZOS)
         array = np.asarray(image).astype(np.float32) / 255
         array = array * self.vignette
         array = np.clip((array - 0.5) * 1.05 + 0.5 + 0.01, 0, 1)  # a touch more contrast
