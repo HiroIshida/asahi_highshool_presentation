@@ -11,9 +11,9 @@ import scene
 
 
 class Movie:
-    def __init__(self, path, fps=25):
+    def __init__(self, path, fps=25, floor=False):
         Path(path).parent.mkdir(parents=True, exist_ok=True)
-        self.model = scene.load(render=True)
+        self.model = scene.load(render=True, floor=floor)
         self.data = mujoco.MjData(self.model)
         self.renderer = mujoco.Renderer(self.model, 720, 1280)
         self.option = mujoco.MjvOption()

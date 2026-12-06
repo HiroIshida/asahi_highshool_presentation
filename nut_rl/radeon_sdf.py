@@ -23,6 +23,9 @@ def install(model):
         int(mujoco.mjtGeom.mjGEOM_BOX),
         int(mujoco.mjtGeom.mjGEOM_SPHERE),
         int(mujoco.mjtGeom.mjGEOM_SDF),
+        # never paired with an SDF here: they use the primitive narrowphase
+        int(mujoco.mjtGeom.mjGEOM_PLANE),
+        int(mujoco.mjtGeom.mjGEOM_CYLINDER),
     )
     if not np.isin(model.geom_type, supported).all():
         raise ValueError(

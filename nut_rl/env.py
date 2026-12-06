@@ -159,8 +159,8 @@ class NutEnv:
         wp.set_device(self.device)
         self.n, self.episode_steps = num_envs, episode_steps
         self.rng = np.random.default_rng(seed)
-        self.model = scene.load()
-        self.bank = load_bank(self.model)
+        self.model = self._model()
+        self.bank = self._bank()
         q_arm, self.jaw0 = scene.start_pose(self.model)
         nut = self.model.joint("nut_free").id
         self.qa, self.va = int(self.model.jnt_qposadr[nut]), int(self.model.jnt_dofadr[nut])
@@ -203,6 +203,16 @@ class NutEnv:
         self.graph = capture.graph
         self.reset_all(random_reset)
 
+    def _model(self):
+        return scene.load()
+
+    def _bank(self):
+        return load_bank(self.model)
+
+    def _check(self):
+        wp.launch(check, dim=self.n, inputs=[self.wd.qpos, self.wd.qvel, self.wd.nefc, self.wd.nacon,
+                  self.wd.njmax, self.wd.naconmax, self.qa, self.bad, self.overflow])
+
     def _data(self, data):
         wd = mjw.put_data(self.model, data, nworld=self.n, nconmax=128, njmax=448)
         prepare_data(wd)
@@ -211,8 +221,7 @@ class NutEnv:
     def _physics(self):
         self.wd._bvh_cached_ctx = None
         mjw.step(self.wm, self.wd)
-        wp.launch(check, dim=self.n, inputs=[self.wd.qpos, self.wd.qvel, self.wd.nefc, self.wd.nacon,
-                  self.wd.njmax, self.wd.naconmax, self.qa, self.bad, self.overflow])
+        self._check()
 
     def _write(self, mask, picks):
         """Put bank states `picks` into the worlds selected by `mask`."""

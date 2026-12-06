@@ -25,7 +25,7 @@ FINGER_OPEN = 0.031  # finger joint position when "open": 62 mm gap, corners nee
 GRIP_OPEN = FINGER_OPEN / 0.04 * 255
 
 
-def build(render=False):
+def build(render=False, floor=False):
     load_plugin()
     panda = ET.parse(PANDA / "panda.xml").getroot()
     root = ET.fromstring(scene_xml())
@@ -74,6 +74,14 @@ def build(render=False):
                 )
         if body.get("name") == "hand":
             ET.SubElement(body, "site", name="tcp", pos="0 0 .105", size=".001", rgba="0 0 0 0")
+    if floor:  # robot, bolt and loose nut all stand on one floor, at the height of the bolt's foot
+        robot.set("pos", f"0 0 {FIXTURE[2]}")
+        # only fingers and the nut's hexagon touch these two
+        ET.SubElement(world, "geom", name="floor", type="plane", pos=f"0 0 {FIXTURE[2]}", size="1.5 1.5 .1",
+                      contype="4", conaffinity="4", friction=".6 .005 .0001", rgba=".78 .8 .83 1")
+        ET.SubElement(world, "geom", name="shaft_guard", type="cylinder", size=".0105 .02",
+                      pos=f"{FIXTURE[0]} {FIXTURE[1]} {FIXTURE[2] + 0.02}", contype="0", conaffinity="4",
+                      group="3", rgba="1 1 1 0")
     world.insert(0, robot)
 
     # hexagon (40 mm across flats) = union of three boxes at 60 degree steps
@@ -93,30 +101,34 @@ def build(render=False):
 
     option = root.find("option")
     option.set("cone", "pyramidal")
-    ET.SubElement(world, "geom", type="box", pos=".45 0 .146", size=".05 .05 .146",
-                  rgba=".17 .21 .27 1", contype="0", conaffinity="0")
+    if not floor:
+        ET.SubElement(world, "geom", type="box", pos=".45 0 .146", size=".05 .05 .146",
+                      rgba=".17 .21 .27 1", contype="0", conaffinity="0")
     if render:
-        ET.SubElement(world, "geom", type="plane", size="1.5 1.5 .1", rgba=".78 .8 .83 1",
-                      contype="0", conaffinity="0")
+        if not floor:
+            ET.SubElement(world, "geom", type="plane", size="1.5 1.5 .1", rgba=".78 .8 .83 1",
+                          contype="0", conaffinity="0")
         for light in world.findall("light"):
             light.set("pos", "1 -1 2")
             light.set("dir", "-.3 .3 -1")
         ET.SubElement(root.find("visual"), "headlight", ambient=".35 .35 .35", diffuse=".6 .6 .6")
+        ET.SubElement(root.find("asset"), "texture", type="skybox", builtin="gradient", rgb1=".93 .95 .98",
+                      rgb2=".62 .70 .82", width="256", height="1536")
     return ET.tostring(root, encoding="unicode")
 
 
-def load(render=False):
-    return mujoco.MjModel.from_xml_string(build(render))
+def load(render=False, floor=False):
+    return mujoco.MjModel.from_xml_string(build(render, floor))
 
 
-def start_pose(model, q7=-2.6):
+def start_pose(model, q7=-2.6, target=None):
     """Hand pointing down over the nut with the wrist joint at `q7`; the elbow stays near home.
 
     Returns the arm angles and the world yaw of the jaw axis, which the nut is then aligned to.
     """
     data = mujoco.MjData(model)
     site = model.site("tcp").id
-    target = NUT_CENTER + [0, 0, -0.002]
+    target = NUT_CENTER + [0, 0, -0.002] if target is None else target
     jp, jr = np.zeros((3, model.nv)), np.zeros((3, model.nv))
     lo, hi = model.jnt_range[:6, 0] + 0.05, model.jnt_range[:6, 1] - 0.05
     home = np.array([0, 0.1, 0, -2.1, 0, 2.2])
