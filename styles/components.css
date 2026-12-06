@@ -197,6 +197,7 @@
 .angle-lesson .cover2 { fill: var(--cover2); background: var(--cover2); }
 .angle-lesson figcaption p.off { opacity: .25; }
 .angle-lesson .other-experience { fill: none; stroke: var(--rrt-tree); stroke-width: 3; stroke-linejoin: round; opacity: .55; }
+.angle-lesson .shadow { fill: none; stroke: #e0a000; stroke-width: 2.2; stroke-linejoin: round; opacity: .3; }
 .angle-lesson .replanned { fill: none; stroke: #f2b600; stroke-linejoin: round; stroke-linecap: round; }
 .angle-lesson .replanned { stroke-width: 4.5; }
 .angle-lesson .old-goal { fill: white; stroke: var(--rrt-route); stroke-width: 2.5; }

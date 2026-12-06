@@ -12,7 +12,7 @@ import AngleMap from './AngleMap.vue'
 // library = the same unsolved goals, each with an added experience of its own group.
 const props = withDefaults(defineProps<{ scene?: 'solvable' | 'unsolved' | 'library' }>(), { scene: 'solvable' })
 const cases = computed(() => record.scenes[props.scene])
-const seconds = 3 // the whole replay
+const seconds = 1.5 // the whole replay
 const example = ref(0)
 const current = computed(() => cases.value[example.value]!)
 const newGoal = computed(() => current.value.goal as Pose)
@@ -35,6 +35,8 @@ const path = (points: Pose[]) => `M${points.map(p => `${x(p)} ${y(p)}`).join('L'
 const experiences = (record.experiences as Pose[][]).map(route => ({ d: path(route), end: route.at(-1)! }))
 const chosen = computed(() => experiences[current.value.experience]!)
 const others = computed(() => library.value ? experiences.filter((_, i) => i !== current.value.experience) : [])
+// thin shadows of every 3rd iteration so far show that it started from the RRT route; they go away when the optimization is over
+const shadows = computed(() => round.value >= rounds.value ? [] : frames.value.slice(0, round.value).map((f, i) => i % 3 === 0 && i > 0 ? path(f) : '').filter(Boolean))
 const now = computed(() => path(frames.value[round.value]!))
 function play() {
   if (position.value >= rounds.value) reset()
@@ -55,6 +57,7 @@ function reset() {
       <AngleMap :axis-labels="false">
         <path v-for="other in others" :key="other.d" class="other-experience" :d="other.d" />
         <path class="experience" :d="chosen.d" />
+        <path v-for="d in shadows" :key="d" class="shadow" :d="d" />
         <path v-if="round" class="replanned" :d="now" />
         <circle class="end start" :cx="x(start)" :cy="y(start)" r="6" />
         <circle class="old-goal" :cx="x(chosen.end)" :cy="y(chosen.end)" r="6" />
@@ -64,7 +67,7 @@ function reset() {
     <figcaption>
       <p><i class="before" />{{ library ? '選んだ経験' : 'RRTの経験' }}</p>
       <p v-if="library"><i class="other" />ほかの経験</p>
-      <p><i class="after" />SQPで解き直した道</p>
+      <p><i class="after" />最適化で直した道</p>
       <p class="result" aria-live="polite">{{ round === rounds && !solved ? 'ぶつかったまま：解けない' : '　' }}</p>
       <output aria-live="polite">例 {{ example + 1 }}／{{ cases.length }}　最適化 {{ round }}回目</output>
       <div class="interactive-controls">
