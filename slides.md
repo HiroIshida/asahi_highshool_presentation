@@ -118,6 +118,14 @@ src: ./slides/28-multi-robot.md
 ---
 
 ---
+src: ./slides/28-sqp-replan.md
+---
+
+---
+src: ./slides/29-experience-library.md
+---
+
+---
 src: ./slides/29-learning-based.md
 ---
 

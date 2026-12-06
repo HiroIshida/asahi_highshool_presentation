@@ -1,22 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useNav } from '@slidev/client'
-import { growPoseTree, limits, start, type Pose } from '../lib/armMap'
+import { limits, rrtRoute, start, type Pose } from '../lib/armMap'
 import { usePlayback } from '../lib/usePlayback'
 import AngleMap from './AngleMap.vue'
 import ArmView from './ArmView.vue'
 
 // From the abstract map back to the robot: a point moving along the route, and the arm with it.
-const props = withDefaults(defineProps<{ seed?: number }>(), { seed: 26 })
 const seconds = 5
 
-const path = computed(() => {
-  const tree = growPoseTree(props.seed)
-  const poses: Pose[] = []
-  if (!tree.reached) return [start, start]
-  for (let i = tree.nodes.length - 1; i >= 0; i = tree.nodes[i]!.parent) poses.unshift(tree.nodes[i]!.pose)
-  return poses
-})
+const path = computed<Pose[]>(() => rrtRoute.length ? rrtRoute : [start, start])
 const x = (p: Pose) => p[0] + limits[0]
 const y = (p: Pose) => limits[1] - p[1]
 const route = computed(() => `M${path.value.map(p => `${x(p)} ${y(p)}`).join('L')}`)

@@ -15,7 +15,7 @@ test('講演の構成・リンク・画像・ナビゲーション', async ({ pa
   page.on('pageerror', error => errors.push(error.message))
   await visit(page, lecture, 1)
   await expect(active(page).locator('h1')).toHaveText('エンジン部品の組み立て')
-  await expect(active(page).locator('.page-count')).toHaveText('1 / 46')
+  await expect(active(page).locator('.page-count')).toHaveText('1 / 48')
   await expect(active(page).getByRole('link', { name: 'youtu.be/W0QetQnXU4Q', exact: true })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=W0QetQnXU4Q')
   expect(await active(page).locator('img').evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
   await expect(active(page).locator('.beamer-nav button')).toHaveText(['盛り上がるロボット', '身近にいないロボット', '探索という考え方', '2つの方法', '探索で動かす', '学んで動かす'])
@@ -71,7 +71,7 @@ test('configuration with one and three joints: one slider and one axis for each'
   }
 })
 
-test('angle map: obstacles are painted, RRT steps and then runs by itself, the arm follows the route', async ({ page }) => {
+test('angle map: obstacles are painted, RRT grows by itself, the arm follows the route', async ({ page }) => {
   const button = (name: string) => active(page).getByRole('button', { name, exact: true })
   await visit(page, lecture, 24)
   const painted = active(page).locator('.region.obstacle1')
@@ -90,10 +90,7 @@ test('angle map: obstacles are painted, RRT steps and then runs by itself, the a
   await expect(active(page).locator('.angle-map .end')).toHaveCount(2)
 
   await visit(page, lecture, 26)
-  await button('次へ').click()
-  await expect(active(page).locator('.sample')).toHaveCount(1)
-  await expect(active(page).locator('li.current')).toHaveText('ランダムに点を打つ')
-  await button('早送り').click()
+  await button('開始').click()
   await expect(active(page).locator('.route')).toHaveCount(1, { timeout: 20000 })
 
   await visit(page, lecture, 27)
@@ -103,10 +100,19 @@ test('angle map: obstacles are painted, RRT steps and then runs by itself, the a
   await expect(link).not.toHaveAttribute('d', before!)
   await button('リセット').click()
   await expect(link).toHaveAttribute('d', before!)
+
+  await visit(page, lecture, 29)
+  const tightened = active(page).locator('.angle-map .replanned')
+  await expect(tightened).toHaveCount(0)
+  await button('開始').click()
+  await expect(active(page).locator('output')).toHaveText('最適化 20回目', { timeout: 15000 })
+  await expect(tightened).toHaveCount(1)
+  await button('リセット').click()
+  await expect(tightened).toHaveCount(0)
 })
 
 test('function fit: the line learns the examples and can be reset', async ({ page }) => {
-  await visit(page, lecture, 31)
+  await visit(page, lecture, 33)
   const output = active(page).locator('output')
   await expect(output).toContainText('y = 0.5x + 8.0')
   await active(page).getByRole('button', { name: '学習', exact: true }).click()
@@ -116,7 +122,7 @@ test('function fit: the line learns the examples and can be reset', async ({ pag
 })
 
 test('robot data: plays only after a click, and the angles follow the video', async ({ page }) => {
-  await visit(page, lecture, 33)
+  await visit(page, lecture, 35)
   const data = active(page).locator('.robot-data')
   await expect(data).toHaveAttribute('data-sample', '0')
   expect(await data.locator('video').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true)
@@ -183,7 +189,7 @@ test('search tree grows only after play, and stops at the end of a reset', async
 
 test('旧HTMLのフラグメントリンク・全画面', async ({ page }) => {
   await page.goto(`${lecture}/index.html#slide-3`)
-  await expect(active(page).locator('.page-count')).toHaveText('3 / 46')
+  await expect(active(page).locator('.page-count')).toHaveText('3 / 48')
   await active(page).getByRole('button', { name: '全画面を切り替え' }).click()
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true)
   await active(page).getByRole('button', { name: '全画面を切り替え' }).click()
@@ -203,7 +209,7 @@ test('YouTubeはクリック時に読み込み、離れると停止', async ({ p
   }
 })
 
-for (const [base, count, name] of [[lecture, 46, '講演'], [examples, 12, '機能サンプル']] as const) {
+for (const [base, count, name] of [[lecture, 48, '講演'], [examples, 12, '機能サンプル']] as const) {
   test(`${name}の全ページ：16:9の組版・素材・実行エラー`, async ({ page }, testInfo) => {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))

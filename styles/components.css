@@ -183,6 +183,11 @@
 .angle-lesson .tried.free { fill: white; }
 .angle-lesson .branches { fill: none; stroke: var(--beamer-muted); stroke-width: 1.4; }
 .angle-lesson .route { fill: none; stroke: var(--beamer-blue); stroke-width: 3.5; stroke-linejoin: round; }
+.angle-lesson .experience { fill: none; stroke: var(--beamer-muted); stroke-width: 3; stroke-linejoin: round; }
+.angle-lesson .past, .angle-lesson .replanned { fill: none; stroke: #f2b600; stroke-linejoin: round; stroke-linecap: round; }
+.angle-lesson .past { stroke-width: 3.5; }
+.angle-lesson .replanned { stroke-width: 4.5; }
+.angle-lesson .old-goal { fill: white; stroke: var(--beamer-muted); stroke-width: 2.5; }
 .angle-lesson .reach { fill: none; stroke: #c46a00; stroke-width: 1.8; stroke-dasharray: 5 4; }
 .angle-lesson .candidate { fill: none; stroke: #c46a00; stroke-width: 4.5; stroke-linecap: round; }
 .angle-lesson .candidate.rejected { stroke-dasharray: 3 6; }
@@ -193,6 +198,8 @@
 .angle-lesson figcaption p { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
 .angle-lesson figcaption i { width: 28px; height: 28px; border-radius: 50%; }
 .angle-lesson figcaption i.start { background: var(--beamer-navy); }
+.angle-lesson figcaption i.before { background: var(--beamer-muted); }
+.angle-lesson figcaption i.after { background: #f2b600; }
 .angle-lesson figcaption i.goal { background: var(--arm-goal); }
 .angle-lesson figcaption i.obstacle0 + i.obstacle1 { margin-left: -6px; }
 .angle-lesson figcaption output { display: block; min-height: 3em; line-height: 1.5; }
@@ -316,6 +323,7 @@
 .beamer-content:has(> .sources) .rrt-steps .angle-map { width: 660px; height: 550px; }
 .beamer-content:has(> .sources) .specialist-system svg { height: 526px; }
 .beamer-content:has(> .sources) .pi-model svg { height: 532px; }
+.beamer-content:has(> .sources) img[src*="coverlib-library"] { display: block; height: 560px; margin: 0 auto; object-fit: contain; }
 .beamer-content:has(> .sources) .beamer-columns img[src*="fridge-model"], .beamer-content:has(> .sources) .beamer-columns img[src*="fridge-camera"] { max-height: 440px; object-fit: contain; }
 
 .figure-pair .beamer-columns img { width: 100%; height: 420px; object-fit: contain; }

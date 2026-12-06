@@ -1,3 +1,5 @@
+import rrt from './rrt-tree.json'
+
 /** A two-joint arm, and the map of its joint angles (degrees). Lengths are in drawing units. */
 export type Pose = [number, number]
 export interface PoseNode { pose: Pose; parent: number }
@@ -40,6 +42,16 @@ function distance(p: { x: number; y: number }, a: { x: number; y: number }, b: {
   return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy)
 }
 
+/** Signed distance of the arm (and its hand) from the obstacles at a posture: negative when they touch. */
+export function clearance(pose: Pose) {
+  const { elbow, hand } = joints(pose)
+  const base = { x: 0, y: 0 }
+  const tool = gripperPoints(pose)
+  return Math.min(...obstacles.map(o => Math.min(
+    Math.min(distance(o, base, elbow), distance(o, elbow, hand)) - o.r - thickness,
+    ...tool.slice(1).map((p, i) => distance(o, tool[i]!, p) - o.r - gripper.thickness))))
+}
+
 /** The obstacle (its number) that the arm or the hand touches at a posture, or -1. */
 export function hitObstacle(pose: Pose) {
   const { elbow, hand } = joints(pose)
@@ -72,41 +84,12 @@ export function isMotionFree(a: Pose, b: Pose) {
   return true
 }
 
-export function seededRandom(seed: number) {
-  let state = seed >>> 0
-  return () => {
-    state = (state + 0x6D2B79F5) >>> 0
-    let t = Math.imul(state ^ (state >>> 15), 1 | state)
-    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
+/** The RRT on the map, computed in advance by sqp_replan/ and stored (lib/rrt-tree.json), so that nothing is searched on stage. */
+export const rrtTree = rrt as { reached: boolean; nodes: PoseNode[]; trials: Trial[] }
 
-/** RRT on the map of joint angles, seeded so that every rehearsal draws the same tree. */
-export function growPoseTree(seed: number, maxNodes = 3000, step = 30) {
-  const random = seededRandom(seed)
-  const nodes: PoseNode[] = [{ pose: start, parent: -1 }]
-  const trials: Trial[] = []
-  for (let attempt = 0; attempt < maxNodes * 10 && nodes.length < maxNodes; attempt++) {
-    const target: Pose = random() < 0.05 ? goal : [(random() * 2 - 1) * limits[0], (random() * 2 - 1) * limits[1]]
-    let parent = 0
-    let nearest = Infinity
-    nodes.forEach((node, i) => {
-      const d = Math.hypot(target[0] - node.pose[0], target[1] - node.pose[1])
-      if (d < nearest) { nearest = d; parent = i }
-    })
-    if (nearest === 0) continue
-    const from = nodes[parent]!.pose
-    const ratio = Math.min(1, step / nearest)
-    const next: Pose = [from[0] + (target[0] - from[0]) * ratio, from[1] + (target[1] - from[1]) * ratio]
-    const added = isMotionFree(from, next)
-    trials.push({ target, parent, next, added })
-    if (!added) continue
-    nodes.push({ pose: next, parent })
-    if (Math.hypot(goal[0] - next[0], goal[1] - next[1]) <= step && isMotionFree(next, goal)) {
-      nodes.push({ pose: goal, parent: nodes.length - 1 })
-      return { nodes, trials, reached: true }
-    }
-  }
-  return { nodes, trials, reached: false }
-}
+/** The poses from the start to the goal along the tree. */
+export const rrtRoute = (() => {
+  const poses: Pose[] = []
+  if (rrtTree.reached) for (let i = rrtTree.nodes.length - 1; i >= 0; i = rrtTree.nodes[i]!.parent) poses.unshift(rrtTree.nodes[i]!.pose)
+  return poses
+})()

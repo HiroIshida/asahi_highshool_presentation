@@ -94,3 +94,17 @@ uv run --no-project --with imageio-ffmpeg==0.6.0 --with numpy python -I scripts/
 - π0 の構成のスライドの `public/assets/abc-camera-{top,left,right}.jpg` も、同じエピソードの12秒の3台のカメラの画像（半分の大きさ）。
 - 加えた変更：上のカメラの映像だけを切り出し、2倍速に再エンコード。関節の角度と指令は1秒に10個に間引いて丸めた。
 - ライセンス全文：https://www.apache.org/licenses/LICENSE-2.0
+
+## SQP で解き直す図の素材
+
+「ゴールがずれても、経験からSQPで解き直す」の黄色い道は、`sqp_replan/` が SciPy（SLSQP）で計算して
+`lib/sqp-replan.json` に保存する。RRT の木も同じプログラムが作り、`lib/rrt-tree.json` に保存する。
+スライドは保存した値を読むだけで、会場で探索も最適化も実行しない。手で編集しない。必要なものは uv だけ。
+
+```bash
+npm run assets:sqp
+```
+
+RRT の乱数の種は 26。腕・障害物・開始と目標の数値を
+`lib/armMap.ts` で変えたら、`sqp_replan/sqp_replan.py` の同じ数値も変えて作り直す。新しいゴールは
+`NEW_GOAL`、最適化の最大回数は `maxiter`（20）。

@@ -14,6 +14,7 @@
     "build:standalone:examples": "node scripts/build-standalone.mjs examples",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "preview:examples": "vite preview --outDir dist-examples --host 127.0.0.1 --port 4174 --strictPort --bypass-lock",
+    "assets:sqp": "cd sqp_replan && uv run --locked sqp-replan ../lib/sqp-replan.json ../lib/rrt-tree.json",
     "assets:planning": "cd planning_demo && uv run --locked planning-demo --slides ../public/assets",
     "typecheck": "vue-tsc --noEmit",
     "test": "playwright test",
