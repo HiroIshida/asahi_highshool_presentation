@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { cell, columns, goal, limits, start, type Pose } from '../lib/armMap'
 
-// The map of the two joint angles: joint 1 to the right, joint 2 upwards, one unit per degree.
+// Coordinates match ArmConfiguration: x is joint 1, y is joint 2, one unit per degree.
 const props = withDefaults(defineProps<{
   /** How many cells (column by column, from the left and from the bottom) are painted. */
   painted?: number
   ends?: boolean
-}>(), { painted: Infinity, ends: false })
+  endLabels?: boolean
+}>(), { painted: Infinity, ends: false, endLabels: false })
 const emit = defineEmits<{ pick: [pose: Pose] }>()
 const rows = 2 * limits[1] / cell
 
@@ -33,17 +34,23 @@ function pick(event: PointerEvent) {
 }
 </script>
 <template>
-  <svg class="angle-map" viewBox="0 0 360 300" role="img" aria-label="横が関節1、縦が関節2の角度の地図"
+  <svg class="angle-map" viewBox="0 0 360 300" role="img" aria-label="xが関節1の角度、yが関節2の角度を表す座標平面"
     @pointerdown="pick" @pointermove="pick">
     <rect class="frame" width="360" height="300" />
     <path class="region obstacle0" :d="region(0)" />
     <path class="region obstacle1" :d="region(1)" />
+    <path class="coordinate-axes" :d="`M8 ${limits[1]}H352m-8 -6l8 6-8 6M${limits[0]} 292V8m-6 8l6-8 6 8`" />
     <slot />
     <template v-if="ends">
       <circle class="end start" :cx="start[0] + limits[0]" :cy="limits[1] - start[1]" r="6" />
       <circle class="end goal" :cx="goal[0] + limits[0]" :cy="limits[1] - goal[1]" r="6" />
+      <template v-if="endLabels">
+        <text class="endpoint-label start" :x="start[0] + limits[0]" :y="limits[1] - start[1] - 16" text-anchor="middle">スタート</text>
+        <text class="endpoint-label goal" :x="goal[0] + limits[0]" :y="limits[1] - goal[1] - 16" text-anchor="middle">ゴール</text>
+      </template>
     </template>
-    <text x="354" y="292" text-anchor="end">関節1 →</text>
-    <text transform="translate(18 8) rotate(-90)" text-anchor="end">関節2 →</text>
+    <text class="coordinate-axis-label" x="354" :y="limits[1] + 24" text-anchor="end">x（関節1の角度）</text>
+    <text class="coordinate-axis-label" :x="limits[0] + 12" y="25">y（関節2の角度）</text>
+    <text :x="limits[0] - 8" :y="limits[1] + 22" text-anchor="end">0</text>
   </svg>
 </template>

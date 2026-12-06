@@ -138,7 +138,7 @@
 .space-floor { fill: var(--beamer-tint); }
 .space-box { fill: none; stroke: var(--beamer-line); stroke-width: 1.5; }
 .space-guide { fill: none; stroke: var(--beamer-blue); stroke-width: 3; stroke-dasharray: 8 7; }
-/* the three slides about the map of joint angles */
+/* the map of joint angles and its corresponding arm postures */
 .angle-lesson { --arm-goal: #148c46; --obstacle0: #b4504f; --obstacle1: #7a5aa6; display: flex; gap: 32px; width: 100%; min-height: 0; margin: 0; }
 .angle-lesson .panel > span { display: block; margin-bottom: 10px; font-size: 40px; text-align: center; }
 .angle-lesson .arm-view { display: block; width: 480px; height: 520px; }
@@ -151,18 +151,31 @@
 .angle-lesson .obstacle.touched { stroke: var(--beamer-text); stroke-width: 6; }
 .angle-lesson .ghost { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 6; stroke-dasharray: 2 12; }
 .angle-lesson .ghost.hand { stroke-width: 3; stroke-dasharray: none; }
-.angle-lesson .start .ghost { stroke: var(--beamer-navy); }
-.angle-lesson .goal .ghost { stroke: var(--arm-goal); }
+.angle-lesson .start .ghost, .angle-lesson .start .end-label-guide { stroke: var(--beamer-navy); }
+.angle-lesson .goal .ghost, .angle-lesson .goal .end-label-guide { stroke: var(--arm-goal); }
 .angle-lesson .arm-view text { font-size: 30px; font-weight: 700; text-anchor: middle; fill: var(--beamer-navy); }
 .angle-lesson .arm-view .goal text { fill: var(--arm-goal); }
+.angle-lesson .ends-only .ghost { stroke-width: 18; stroke-dasharray: none; }
+.angle-lesson .ends-only .ghost.hand { stroke-width: 8; }
+.angle-lesson .ends-only text { font-size: calc(var(--beamer-body) * 6 / 7); }
+.angle-lesson .end-label-guide { fill: none; stroke-width: 2; }
+.angle-lesson .end-joint { stroke: white; stroke-width: 2; }
+.angle-lesson .start .end-joint { fill: var(--beamer-navy); }
+.angle-lesson .goal .end-joint { fill: var(--arm-goal); }
 .angle-lesson .link { fill: none; stroke: var(--beamer-blue); stroke-linecap: round; stroke-linejoin: round; }
 .angle-lesson .tool { fill: none; stroke: var(--beamer-navy); stroke-linejoin: miter; }
 .angle-lesson .hit0 { stroke: var(--obstacle0); }
 .angle-lesson .hit1 { stroke: var(--obstacle1); }
 .angle-lesson .joint { fill: var(--beamer-navy); }
 .angle-lesson .angle-map text { fill: var(--beamer-text); font-size: 17px; paint-order: stroke; stroke: white; stroke-width: 3px; }
+.angle-lesson .coordinate-axes { fill: none; stroke: var(--beamer-muted); stroke-width: 1.2; }
 .angle-lesson .end.start { fill: var(--beamer-navy); }
 .angle-lesson .end.goal { fill: var(--arm-goal); }
+.angle-lesson .angle-map .endpoint-label { font-size: calc(var(--beamer-body) / 2); font-weight: 700; }
+.angle-lesson .angle-map .endpoint-label.start { fill: var(--beamer-navy); }
+.angle-lesson .angle-map .endpoint-label.goal { fill: var(--arm-goal); }
+.map-endpoints .panel { flex: 1; min-width: 0; }
+.map-endpoints .arm-view, .map-endpoints .angle-map { width: 100%; height: 560px; }
 .angle-lesson .now { fill: none; stroke: var(--beamer-blue); stroke-width: 4; }
 .arm-map .now { fill: var(--beamer-blue); stroke: white; stroke-width: 2.5; }
 .angle-lesson .cursor { fill: var(--beamer-blue); fill-opacity: .35; }

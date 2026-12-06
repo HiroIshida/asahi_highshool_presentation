@@ -15,7 +15,7 @@ test('講演の構成・リンク・画像・ナビゲーション', async ({ pa
   page.on('pageerror', error => errors.push(error.message))
   await visit(page, lecture, 1)
   await expect(active(page).locator('h1')).toHaveText('エンジン部品の組み立て')
-  await expect(active(page).locator('.page-count')).toHaveText('1 / 48')
+  await expect(active(page).locator('.page-count')).toHaveText('1 / 46')
   await expect(active(page).getByRole('link', { name: 'youtu.be/W0QetQnXU4Q', exact: true })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=W0QetQnXU4Q')
   expect(await active(page).locator('img').evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
   await expect(active(page).locator('.beamer-nav button')).toHaveText(['盛り上がるロボット', '身近にいないロボット', '探索という考え方', '2つの方法', '探索で動かす', '学んで動かす'])
@@ -25,7 +25,7 @@ test('講演の構成・リンク・画像・ナビゲーション', async ({ pa
   }
   await active(page).getByRole('button', { name: '探索という考え方', exact: true }).click()
   await expect(active(page).locator('h1')).toHaveText('囲碁AIの例（先を読んで行動を探索）')
-  for (const title of ['少し難しい因数分解', '探索に必要なもの', 'Tシャツ畳みの場合', 'AIが発達しても難しいのはロボットを探索問題として表すのがとても難しいから', 'ロボットを動かす2つの方法', '探索ベースの方法', '例：冷蔵庫から青い缶を取り出す', '探索問題への変換', '外界の認識', '冷蔵庫の中を数値にする', '冷蔵庫の探索問題', '探索して得られた計画', '探索の木の展開', '枝の1本もまた探索問題（動作計画）']) {
+  for (const title of ['少し難しい因数分解', '探索に必要なもの', 'Tシャツ畳みの場合', 'AIが発達しても難しいのはロボットを探索問題として表すのがとても難しいから', 'ロボットを動かす2つの方法', '探索ベースの方法', '例：冷蔵庫から青い缶を取り出す', '探索問題への変換', '外界の認識', '冷蔵庫の探索問題', '探索の木の展開', '探索して得られた計画', '枝の1本もまた探索問題（動作計画）']) {
     await page.keyboard.press('PageDown')
     await expect(active(page).locator('h1')).toHaveText(title)
     if (title === '外界の認識') // 再生開始を待ってから次へ進む
@@ -53,7 +53,7 @@ test('a video on another site is fetched only after a click and dropped on leave
 })
 
 test('腕の姿勢の操作', async ({ page }) => {
-  await visit(page, lecture, 23)
+  await visit(page, lecture, 22)
   const point = active(page).locator('.space-point')
   const before = await point.getAttribute('cx')
   await active(page).getByRole('slider', { name: /関節1/ }).fill('120')
@@ -61,7 +61,7 @@ test('腕の姿勢の操作', async ({ page }) => {
 })
 
 test('configuration with one and three joints: one slider and one axis for each', async ({ page }) => {
-  for (const [slide, joints] of [[22, 1], [24, 3]] as const) {
+  for (const [slide, joints] of [[21, 1], [23, 3]] as const) {
     await visit(page, lecture, slide)
     await expect(active(page).getByRole('slider')).toHaveCount(joints)
     const point = active(page).locator('.space-point')
@@ -73,7 +73,7 @@ test('configuration with one and three joints: one slider and one axis for each'
 
 test('angle map: obstacles are painted, RRT steps and then runs by itself, the arm follows the route', async ({ page }) => {
   const button = (name: string) => active(page).getByRole('button', { name, exact: true })
-  await visit(page, lecture, 25)
+  await visit(page, lecture, 24)
   const painted = active(page).locator('.region.obstacle1')
   await expect(painted).toHaveAttribute('d', '')
   await button('次へ').click()
@@ -82,6 +82,12 @@ test('angle map: obstacles are painted, RRT steps and then runs by itself, the a
   await expect(painted).not.toHaveAttribute('d', '')
   await button('リセット').click()
   await expect(painted).toHaveAttribute('d', '')
+
+  await active(page).getByRole('button', { name: '次のスライド', exact: true }).click()
+  await expect(active(page).locator('h1')).toHaveText('動作計画のスタートとゴール')
+  await expect(active(page).locator('.arm-view text')).toHaveText(['スタートの姿勢', 'ゴールの姿勢'])
+  await expect(active(page).locator('.angle-map .endpoint-label')).toHaveText(['スタート', 'ゴール'])
+  await expect(active(page).locator('.angle-map .end')).toHaveCount(2)
 
   await visit(page, lecture, 26)
   await button('次へ').click()
@@ -110,7 +116,7 @@ test('function fit: the line learns the examples and can be reset', async ({ pag
 })
 
 test('robot data: plays only after a click, and the angles follow the video', async ({ page }) => {
-  await visit(page, lecture, 36)
+  await visit(page, lecture, 33)
   const data = active(page).locator('.robot-data')
   await expect(data).toHaveAttribute('data-sample', '0')
   expect(await data.locator('video').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true)
@@ -165,7 +171,7 @@ test('solution videos advance one step at a time and play', async ({ page }) => 
 })
 
 test('search tree grows only after play, and stops at the end of a reset', async ({ page }) => {
-  await visit(page, lecture, 20)
+  await visit(page, lecture, 18)
   const figure = active(page).locator('.search-growth')
   const count = figure.locator('output')
   await expect(count).toContainText('計算 0回')
@@ -177,7 +183,7 @@ test('search tree grows only after play, and stops at the end of a reset', async
 
 test('旧HTMLのフラグメントリンク・全画面', async ({ page }) => {
   await page.goto(`${lecture}/index.html#slide-3`)
-  await expect(active(page).locator('.page-count')).toHaveText('3 / 48')
+  await expect(active(page).locator('.page-count')).toHaveText('3 / 46')
   await active(page).getByRole('button', { name: '全画面を切り替え' }).click()
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true)
   await active(page).getByRole('button', { name: '全画面を切り替え' }).click()
@@ -197,7 +203,7 @@ test('YouTubeはクリック時に読み込み、離れると停止', async ({ p
   }
 })
 
-for (const [base, count, name] of [[lecture, 48, '講演'], [examples, 11, '機能サンプル']] as const) {
+for (const [base, count, name] of [[lecture, 46, '講演'], [examples, 12, '機能サンプル']] as const) {
   test(`${name}の全ページ：16:9の組版・素材・実行エラー`, async ({ page }, testInfo) => {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
@@ -235,7 +241,7 @@ test('数式・全7種類のブロック・カラム・段階表示', async ({ p
   await expect(item).toHaveCSS('opacity', '0')
   await page.keyboard.press('ArrowRight')
   await expect(item).toHaveCSS('opacity', '1')
-  await expect(active(page).locator('.page-count')).toHaveText('6 / 11')
+  await expect(active(page).locator('.page-count')).toHaveText('6 / 12')
 })
 
 test('グラフのパラメータ操作とキー入力', async ({ page }) => {
@@ -248,7 +254,7 @@ test('グラフのパラメータ操作とキー入力', async ({ page }) => {
   await slider.focus()
   await page.keyboard.press('ArrowRight')
   await expect(slider).toHaveValue('1.6')
-  await expect(active(page).locator('.page-count')).toHaveText('7 / 11')
+  await expect(active(page).locator('.page-count')).toHaveText('7 / 12')
   const changed = await curve.getAttribute('d')
   await active(page).getByRole('slider', { name: /周波数/ }).fill('2')
   await expect(curve).not.toHaveAttribute('d', changed!)

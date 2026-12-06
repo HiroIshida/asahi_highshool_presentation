@@ -70,19 +70,15 @@ src: ./slides/16-observation.md
 ---
 
 ---
-src: ./slides/17-fridge-model.md
----
-
----
 src: ./slides/18-robot-search.md
 ---
 
 ---
-src: ./slides/19-solution.md
+src: ./slides/20-search-growth.md
 ---
 
 ---
-src: ./slides/20-search-growth.md
+src: ./slides/19-solution.md
 ---
 
 ---
@@ -103,6 +99,10 @@ src: ./slides/24-configuration-3.md
 
 ---
 src: ./slides/25-map-paint.md
+---
+
+---
+src: ./slides/25-map-endpoints.md
 ---
 
 ---

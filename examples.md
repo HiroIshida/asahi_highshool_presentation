@@ -166,3 +166,11 @@ layout: video
 # 外部コンテンツ
 
 <Embed src="https://www.youtube.com/embed/EP_8DAHyqMM" title="Generalistの動画ページ" />
+
+---
+section: 動作計画
+---
+
+# 開始・目標の姿勢と角度の地図
+
+<MapEndpoints />
