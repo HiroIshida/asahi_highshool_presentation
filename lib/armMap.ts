@@ -14,6 +14,7 @@ export const limits = [180, 150] as const
 export const obstacles = [
   { x: 28, y: 158, r: 28 },
   { x: -168, y: 62, r: 24 },
+  { x: 130, y: -80, r: 18 },
 ]
 export const start: Pose = [10, 35]
 export const goal: Pose = [120, 45]

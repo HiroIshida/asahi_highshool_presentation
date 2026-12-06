@@ -22,7 +22,7 @@ const marks = computed(() => [
 ])
 </script>
 <template>
-  <svg class="arm-view" :class="{ 'ends-only': !pose }" viewBox="-240 -240 480 480" role="img" aria-label="コの字のハンドが付いた2関節の腕と2つの障害物">
+  <svg class="arm-view" :class="{ 'ends-only': !pose }" viewBox="-240 -240 480 480" role="img" aria-label="コの字のハンドが付いた2関節の腕と3つの障害物">
     <circle v-for="(o, i) in obstacles" :key="i" :class="['obstacle', `obstacle${i}`, { touched: hit === i }]"
       :cx="o.x" :cy="-o.y" :r="o.r" />
     <template v-if="ends">

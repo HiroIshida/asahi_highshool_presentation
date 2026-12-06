@@ -39,6 +39,7 @@ function pick(event: PointerEvent) {
     <rect class="frame" width="360" height="300" />
     <path class="region obstacle0" :d="region(0)" />
     <path class="region obstacle1" :d="region(1)" />
+    <path class="region obstacle2" :d="region(2)" />
     <path class="coordinate-axes" :d="`M8 ${limits[1]}H352m-8 -6l8 6-8 6M${limits[0]} 292V8m-6 8l6-8 6 8`" />
     <slot />
     <template v-if="ends">

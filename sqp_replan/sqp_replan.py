@@ -16,10 +16,12 @@ THICKNESS = 9.0
 GRIPPER = [(28, -15), (6, -15), (6, 15), (28, 15)]
 GRIPPER_THICKNESS = 4.0
 LIMITS = (180.0, 150.0)
-OBSTACLES = [(28.0, 158.0, 28.0), (-168.0, 62.0, 24.0)]  # x, y, r
+OBSTACLES = [(28.0, 158.0, 28.0), (-168.0, 62.0, 24.0), (130.0, -80.0, 18.0)]  # x, y, r
 START = (10.0, 35.0)
 GOAL = (120.0, 45.0)
-NEW_GOAL = (120.0, 10.0)  # the goal is moved a little
+# Four cases: the goal is moved elsewhere. The last two are on the other side of the obstacles, where the
+# experience cannot be adapted: SQP does not converge and the path keeps crossing the obstacle.
+NEW_GOALS = [((120.0, 10.0), True), ((140.0, 110.0), True), ((40.0, -40.0), False), ((-100.0, -60.0), False)]
 SEED, STEP, WAYPOINTS, MARGIN = 26, 10.0, 40, 4.0
 
 
@@ -128,6 +130,7 @@ def solve(initial, goal):
     frames = [initial]  # the experience as it is, ending at the old goal
     result = minimize(
         cost, initial[1:-1].ravel(), jac=cost_grad, method="SLSQP",
+        bounds=[(-LIMITS[0], LIMITS[0]), (-LIMITS[1], LIMITS[1])] * (len(initial) - 2),  # joint limits (the map)
         constraints=[{"type": "ineq", "fun": constraint}],
         callback=lambda xk: frames.append(path(xk)),
         options={"maxiter": 20, "ftol": 1e-6},
@@ -147,15 +150,19 @@ def main():
             "trials": [{"target": r(t["target"]), "parent": t["parent"], "next": r(t["next"]), "added": t["added"]} for t in trials],
         }, f, separators=(",", ":"))
     experience = resample(route, WAYPOINTS)
-    frames, result = solve(experience, NEW_GOAL)  # the experience is the initial guess; only the goal is new
-    ok = all(motion_free(p, q) for p, q in zip(frames[-1][:-1], frames[-1][1:]))
     length = lambda p: np.sum(np.hypot(*np.diff(p, axis=0).T))
-    print(f"RRT: {len(trials)} trials, route of {len(route)} nodes, reached: {reached}; "
-          f"SQP: {len(frames) - 1} iterations, length {length(frames[0]):.0f} -> {length(frames[-1]):.0f}, "
-          f"collision free: {ok}; {result.message}")
     r1 = lambda a: np.round(a, 1).tolist()
+    cases = []
+    for goal, expected in NEW_GOALS:  # the experience is the initial guess; only the goal is new
+        frames, result = solve(experience, goal)
+        ok = all(motion_free(p, q) for p, q in zip(frames[-1][:-1], frames[-1][1:]))
+        print(f"goal {goal}: {len(frames) - 1} iterations, length {length(frames[0]):.0f} -> {length(frames[-1]):.0f}, "
+              f"collision free: {ok}")
+        assert ok == expected, f"{goal}: expected solved={expected}"
+        cases.append({"goal": list(goal), "solved": ok, "frames": [r1(p) for p in frames]})
+    print(f"RRT: {len(trials)} trials, route of {len(route)} nodes, reached: {reached}")
     with open(sqp_out, "w") as f:
-        json.dump({"goal": list(NEW_GOAL), "experience": r1(experience), "frames": [r1(p) for p in frames]}, f, separators=(",", ":"))
+        json.dump({"experience": r1(experience), "cases": cases}, f, separators=(",", ":"))
 
 
 if __name__ == "__main__":
