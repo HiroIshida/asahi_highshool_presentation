@@ -12,6 +12,8 @@
   --beamer-title: 60px;
   --beamer-body: 54px;
   --beamer-quiz: 86px;
+  /* table with pictures under its columns (class: search-compare) */
+  --beamer-compare: 44px;
   /* short notes above a large video (class: video-note) */
   --beamer-note: 36px;
   --beamer-meta: 24px;

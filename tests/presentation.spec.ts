@@ -23,6 +23,7 @@ test('講演の構成・リンク・画像・ナビゲーション', async ({ pa
   await expect.poll(() => active(page).locator('video').evaluate(el => (el as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
   await page.keyboard.press('PageDown')
   await expect(active(page).locator('h1')).toHaveText('東大大学院での研究（探索による方法）')
+  await expect.poll(() => active(page).locator('video').evaluate(el => (el as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
   await page.keyboard.press('PageDown')
   await expect(active(page).locator('h1')).toHaveText('SB Intuitionsでの研究（学習による方法）')
   await page.keyboard.press('PageDown')
@@ -43,7 +44,7 @@ test('講演の構成・リンク・画像・ナビゲーション', async ({ pa
     if (title === '探索に必要なもの') await expect(active(page).locator('thead th')).toHaveText(['要素', '囲碁では', '数学では'])
   }
   await visit(page, lecture, 33)
-  for (const title of ['Tシャツ畳みの場合', 'ロボットの動作生成を探索問題として表すのはとても難しい']) {
+  for (const title of ['ピック&プレイスとTシャツ畳み', 'ロボットの動作生成を探索問題として表すのはとても難しい']) {
     await page.keyboard.press('PageDown')
     await expect(active(page).locator('h1')).toHaveText(title)
   }

@@ -149,3 +149,10 @@
 .domain-grid .beamer-content table { margin: 0 0 auto; table-layout: fixed; }
 .domain-grid .beamer-content th, .domain-grid .beamer-content td { padding: 2px 8px; text-align: center; vertical-align: middle; border-bottom: 0; }
 .domain-grid .beamer-content td strong { color: var(--beamer-blue); }
+
+/* class: search-compare：2つの作業を列で比べる表。最後の行に、各列の画像を置く。 */
+.search-compare .beamer-content table { table-layout: fixed; margin: 0; font-size: var(--beamer-compare); }
+.search-compare .beamer-content th, .search-compare .beamer-content td { padding: 2px 12px; line-height: 1.25; vertical-align: middle; }
+.search-compare .beamer-content th:first-child { width: 28%; }
+.search-compare .beamer-content tr:last-child td { padding-top: 12px; border-bottom: 0; }
+.search-compare .beamer-content td img { display: block; width: 100%; max-height: 270px; margin: 0 auto; object-fit: contain; }
