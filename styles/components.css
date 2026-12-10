@@ -347,6 +347,20 @@
 .scaling-plot .tick { text-anchor: middle; }
 .scaling-plot .axis { text-anchor: middle; writing-mode: vertical-rl; }
 .scaling-plot .better { fill: var(--beamer-navy); font-size: 32px; font-weight: 700; }
+/* schematic Pareto front */
+.pareto-front { flex: 1; min-height: 0; margin: 0; }
+.pareto-front svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pareto-front text { fill: var(--beamer-text); font-size: 40px; }
+.pareto-front .reachable { fill: var(--beamer-tint); }
+.pareto-front .front { fill: none; stroke: var(--beamer-navy); stroke-width: 6; }
+.pareto-front .axis { stroke: var(--beamer-muted); stroke-width: 3; }
+.pareto-front .axis-name { fill: var(--beamer-muted); }
+.pareto-front .front-name { fill: var(--beamer-navy); font-weight: 700; }
+.pareto-front .choice { fill: var(--beamer-blue); }
+.pareto-front .past { fill: none; stroke: var(--beamer-dim); stroke-width: 5; stroke-dasharray: 14 10; }
+.pareto-front .past-name { fill: var(--beamer-muted); }
+.pareto-front .progress { stroke: var(--beamer-blue); stroke-width: 6; }
+.pareto-front marker path { fill: var(--beamer-blue); }
 /* A video made of two views side by side, of which only the right one is shown. */
 .right-view .external-video video { object-fit: cover; object-position: right; }
 

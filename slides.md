@@ -236,3 +236,11 @@ src: ./slides/48-rl-nut.md
 ---
 src: ./slides/49-real-nut.md
 ---
+
+---
+src: ./slides/50-pareto-front.md
+---
+
+---
+src: ./slides/50-pareto-data.md
+---
