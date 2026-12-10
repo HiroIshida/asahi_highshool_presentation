@@ -1,15 +1,16 @@
-# 経験を並べて、あらゆる問題をカバー
+---
+layout: video
+---
 
-![(a)状態空間の経験の道、(b)問題の空間と各経験で解ける範囲、(c)問題の例](/assets/coverlib-library.png)
+# 開発手法のヒューマノイドの動作生成への適用
 
-<Sources>
-
-図：H. Ishida ほか「CoverLib: Classifiers-equipped Experience Library by Iterative Problem Distribution Coverage Maximization for Domain-tuned Motion Planning」IEEE Transactions on Robotics 2025 の Fig. 1　[arXiv:2405.02968](https://arxiv.org/abs/2405.02968)
-
-</Sources>
+<Video src="/assets/jaxon-cases.mp4" type="video/mp4" title="テーブルの高さや箱の位置、目標が違う6通りの状況で、人型ロボットJAXONが同時に手を伸ばすシミュレーション" poster="/assets/jaxon-cases.jpg" autoplay muted loop fill />
 
 <!--
-発表者ノート：経験をたくさん用意しておけば、どんな状況が来ても、近い経験を選んで最適化で直せばよい。
-左が経験（状態空間の道）。右は問題の空間で、緑の領域が「この経験を直せば解ける問題」。領域を重ねて、よく起こる問題を全部覆うように経験を選ぶ。
-実行時は、いまの問題に合う経験を選ぶ仕組みを使う。これを大学院で研究した。
+発表者ノート：経験をたくさん用意しておけば、状況が変わっても、近い経験を最適化で直せばよい。これを大学院で研究した。
+画面は6通りの状況。テーブル（茶色）の高さと位置、箱（青）の大きさと位置、手を伸ばす目標（緑）が毎回違う。どれも、前もって解いた8個の経験のどれかを最適化で直して解いた（中央値は約0.2秒）。
+正直に言うと、全部が解けるわけではない。この小さい実験では、解ける問題66問のうち8個の経験で57問。画面は解けた中から、動きがなるべく違うものを選んだ。
+研究では経験の数がもっと多く、どの経験を使うかは分類器で選ぶ。この動画では分類器は使っていない。
+シミュレーション（運動学の計算）で、実機ではない。再生の速さは実際の動作時間ではない。
+ロボットの3Dモデル：JAXON（東京大学 JSK、CC BY-SA 4.0）https://github.com/robot-descriptions/jaxon_description
 -->

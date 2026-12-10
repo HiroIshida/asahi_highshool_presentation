@@ -14,10 +14,12 @@ const props = withDefaults(defineProps<{
   loop?: boolean
   autoplay?: boolean
   portrait?: boolean
+  /** Local video without sources: use all the room down to the footer. */
+  fill?: boolean
   /** Seconds: play only this part of a video on another site. */
   start?: number
   end?: number
-}>(), { muted: false, loop: false, autoplay: false, portrait: false, start: undefined, end: undefined })
+}>(), { muted: false, loop: false, autoplay: false, portrait: false, fill: false, start: undefined, end: undefined })
 
 // A video on another site is only fetched once clicked, and is dropped when the page is left.
 const external = computed(() => /^https?:\/\//.test(props.src))
@@ -53,7 +55,7 @@ const source = computed(() => props.start === undefined ? props.src : `${props.s
       <span class="play-icon" aria-hidden="true">▶</span>
     </button>
   </figure>
-  <SlidevVideo v-else class="media-player local-video" :class="{ portrait }" :aria-label="title" :src="assetUrl(src)"
+  <SlidevVideo v-else class="media-player local-video" :class="{ portrait, fill }" :aria-label="title" :src="assetUrl(src)"
     :poster="assetUrl(poster)" :autoplay="autoplay" :muted="muted" :loop="loop"
     autoreset="slide" controls playsinline preload="metadata">
     <source :src="assetUrl(src)" :type="type" />

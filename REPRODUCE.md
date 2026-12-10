@@ -108,3 +108,23 @@ npm run assets:sqp
 RRT の乱数の種は 26。腕・障害物（3つ）・開始と目標の数値を
 `lib/armMap.ts` で変えたら、`sqp_replan/sqp_replan.py` の同じ数値も変えて作り直す。新しいゴールは
 `SOLVABLE`（解ける例）、`GROUP_A`・`GROUP_B`（解けない2グループのゴール）、各グループの追加経験のゴール `EXPERIENCE_A`・`EXPERIENCE_B`（各例の「解ける／解けない」の期待も確かめ、結果が違えば作り直しが止まる）、最適化の最大回数は `maxiter`（40）。
+
+# 経験ライブラリのスライドの動画（JAXON）
+
+「開発手法のヒューマノイドの動作生成への適用」の `public/assets/jaxon-cases.mp4` / `.jpg` は `jaxon_demo/` が作る。
+
+```bash
+jaxon_demo/run.sh
+```
+
+- 必要なもの：Linux（EGL）、uv、git。初回はネット接続（パッケージ、JAXON の3Dモデル）。
+- 8並列で約6分。
+- 問題の定義は rpbench の `HumanoidTableReachingTask2` を、論文投稿時の版（コミットを `run.sh` に固定）で使う。
+  画像認識の依存（voxbloxpy）はこの問題で使わないので、`stubs.py` の空の代役にしている。
+- `solve.py`：40問から解けた動きを経験にし、別の100問のうち解けた問題へ SQP で直す。
+  解ける問題が多い順に経験を8個選ぶ。分類器は使わない。
+- 3Dモデルは JAXON（東京大学 JSK、CC BY-SA 4.0、robot-descriptions/jaxon_description）。
+- `render.py`：解けた問題から目標の球が見えるもののうち、動きがなるべく違う6件を2×3に並べる。テーブルの横幅は画面に収めるため見た目だけ詰める。
+- 乱数と並列実行のため、作り直すと件数や選ばれる状況が少し変わることがある。
+  変わったら発表者ノートの数（66問中57問、約0.2秒）も合わせる。
+
