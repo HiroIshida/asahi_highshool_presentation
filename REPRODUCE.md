@@ -130,7 +130,7 @@ jaxon_demo/run.sh
 
 # 大学院での研究のスライドの素材
 
-「東大大学院（博士課程）での研究」の `public/assets/tamp-grid.mp4`・`.jpg` は、実機デモを撮影して編集した動画
+「東大大学院での研究（探索による方法）」の `public/assets/tamp-grid.mp4`・`.jpg` は、実機デモを撮影して編集した動画
 `tamp_coverlib_edit.mp4`（リポジトリには入れていない）から作る。
 
 ```bash

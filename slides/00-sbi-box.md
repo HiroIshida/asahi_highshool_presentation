@@ -2,7 +2,7 @@
 layout: video
 ---
 
-# SB Intuitionsでの研究
+# SB Intuitionsでの研究（学習による方法）
 
 <YouTube class="fill" id="7bq0L0L5xEE" title="End-to-End Box Assembly with VLA model | SB Intuitions" poster="/assets/sbi-box.jpg" alt="ロボットアームが箱を組み立てる様子" />
 
