@@ -361,6 +361,10 @@
 .pareto-front .past-name { fill: var(--beamer-muted); }
 .pareto-front .progress { stroke: var(--beamer-blue); stroke-width: 6; }
 .pareto-front marker path { fill: var(--beamer-blue); }
+/* Short notes in smaller type, to leave the room to a large video. */
+.video-note .beamer-content > ul { font-size: var(--beamer-note); line-height: 1.35; }
+.video-note .beamer-content li + li, .video-note .beamer-content li > ul { margin-top: .1em; }
+
 /* A video made of two views side by side, of which only the right one is shown. */
 .right-view .external-video video { object-fit: cover; object-position: right; }
 

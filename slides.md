@@ -242,6 +242,10 @@ src: ./slides/49-real-nut.md
 ---
 
 ---
+src: ./slides/49-sbi-speed.md
+---
+
+---
 src: ./slides/50-pareto-front.md
 ---
 

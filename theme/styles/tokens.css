@@ -12,6 +12,8 @@
   --beamer-title: 60px;
   --beamer-body: 54px;
   --beamer-quiz: 86px;
+  /* short notes above a large video (class: video-note) */
+  --beamer-note: 36px;
   --beamer-meta: 24px;
   --beamer-nav-font: 20px;
   --beamer-source: 20px;
