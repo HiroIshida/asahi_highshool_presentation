@@ -99,6 +99,8 @@
 /* fill：出典のない動画を、フッターのすぐ上まで広げる。 */
 .beamer-video .beamer-content:has(> .media-player.fill) { bottom: calc(var(--beamer-footer-height) + 6px); }
 .beamer-video .beamer-content > .media-player.fill { width: 100%; aspect-ratio: auto; object-fit: contain; background: white; }
+/* YouTube は16:9のまま高さを使い切る（横に広げるとポスターが切れる）。 */
+.beamer-video .beamer-content > .youtube-player.fill { width: auto; aspect-ratio: 16 / 9; }
 .beamer-video .beamer-content > .media-player.portrait { aspect-ratio: 406 / 530; }
 .beamer-video .beamer-content > p:last-child { font-size: var(--beamer-meta); color: var(--beamer-muted); }
 .beamer-quiz .beamer-content > ul { margin: auto 0; font-size: var(--beamer-quiz); font-weight: 600; }

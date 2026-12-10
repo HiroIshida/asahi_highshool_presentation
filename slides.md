@@ -14,6 +14,14 @@ src: ./slides/00-research.md
 ---
 
 ---
+src: ./slides/00-sbi.md
+---
+
+---
+src: ./slides/00-sbi-box.md
+---
+
+---
 src: ./slides/01-assembly.md
 ---
 
