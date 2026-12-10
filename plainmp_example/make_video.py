@@ -19,6 +19,7 @@ import numpy as np
 import pyrender
 import trimesh
 from PIL import Image
+from plainmp.trajectory import Trajectory
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
@@ -34,20 +35,23 @@ BLUE = [60, 100, 165, 255]
 GOAL = [20, 175, 60, 90]
 
 POLE = [100, 110, 190, 255]
+LADDER = [150, 100, 60, 255]
 CEILING = [100, 190, 110, 60]  # 上から中が見えるように透かす
 
 # eye / at / yfov：カメラの位置、注視点、縦の画角。cell：2×3 の1マス用に上書きする値
-# 並び順がそのまま 2×3 の並び順（上段は example/bench と同じ問題）
+# 並び順がそのまま 2×3 の並び順
+# goal：ゴールに座標軸を表示する手先（リンク名と、そこから指先までのずれ）
+# points：軌道を取り直す点数、steady：緩急をつけず一定の速さで再生
 EXAMPLES = {
-    "panda_plan": dict(
-        script="panda_plan.py",
-        eye=[2.45, -1.3, 0.93], at=[0.0, 0.0, 0.53], yfov=0.6, cell={}),
+    "ladder_climb": dict(  # plainmp の example ではなく、このディレクトリの試作
+        script="../../ladder_climb.py", points=500, steady=True,
+        eye=[-1.9, -3.5, 2.1], at=[0.4, 0.0, 1.4], yfov=0.75, cell=dict(yfov=0.64)),
     "panda_plan_difficult": dict(
-        script="panda_plan.py", argv=["--difficult"],
+        script="panda_plan.py", argv=["--difficult"], goal=("panda_hand", [0, 0, 0.1]),
         eye=[2.45, -1.3, 0.93], at=[0.0, 0.0, 0.53], yfov=0.6, cell={}),
     "fetch_plan": dict(
-        script="fetch_plan.py",
-        eye=[0.1, -3.1, 1.45], at=[0.45, -0.1, 0.8], yfov=0.62, cell={}),
+        script="fetch_plan.py", goal=("gripper_link", [0, 0, 0]),
+        eye=[0.1, -3.1, 1.45], at=[0.45, -0.1, 0.8], yfov=0.62, cell=dict(yfov=0.68)),
     "attach_box_ik_and_plan": dict(
         script="attach_box_ik_and_plan.py",
         eye=[2.0, -1.25, 1.35], at=[0.12, 0.12, 0.43], yfov=0.52, cell=dict(yfov=0.66)),
@@ -70,6 +74,9 @@ def solve(name):
 
 def scene_of(name, g):
     """(spec, 軌道, [(物体, 色)], 手に持つ物と手先の名前) を返す。"""
+    if name == "ladder_climb":
+        objects = [(p, LADDER) for p in g["ladder"]]
+        return g["jspec"], Trajectory(list(g["ladder_traj"])), objects, None
     if name.startswith("panda_plan"):
         colors = [None, POLE, POLE, CEILING]  # 先頭は床。こちらの床を使うので描かない
         objects = [(p, c) for p, c in zip(g["primitives"], colors) if c]
@@ -132,6 +139,13 @@ def render(conf, spec, traj, objects, held, size):
     for item, color in objects:
         moving.append((item, scene.add(colored_mesh(item.visual_mesh, color))))
 
+    if "goal" in conf:  # 最後の姿勢の手先の位置と向き（赤 x、緑 y、青 z）
+        link, offset = conf["goal"]
+        set_q(traj[-1])
+        goal = getattr(robot, link).copy_worldcoords().translate(offset)
+        axis = trimesh.creation.axis(origin_size=0.035, axis_radius=0.018, axis_length=0.28)
+        scene.add(pyrender.Mesh.from_trimesh(axis, smooth=False), pose=goal.T())
+
     camera = look_at(np.array(conf["eye"]), np.array(conf["at"]))
     scene.add(pyrender.PerspectiveCamera(yfov=conf["yfov"]), pose=camera)
     scene.add(pyrender.DirectionalLight(intensity=2.5), pose=camera)
@@ -150,7 +164,9 @@ def render(conf, spec, traj, objects, held, size):
         i = min(int(s), len(traj) - 2)
         return (1 - (s - i)) * traj[i] + (s - i) * traj[i + 1]
 
-    move = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, int(MOVE * FPS)))
+    move = np.linspace(0, 1, int(MOVE * FPS))
+    if not conf.get("steady"):
+        move = 0.5 - 0.5 * np.cos(np.pi * move)
     phase = [0.0] * int(HOLD_START * FPS) + list(move) + [1.0] * int(HOLD_END * FPS)
     for p in phase:
         yield draw(at(p * (len(traj) - 1)))
@@ -203,7 +219,7 @@ def main():
             traj = np.load(saved)
         else:
             # 経路は点の間隔がばらつくので、等間隔に取り直す
-            traj = np.array(list(traj.resample(100)))
+            traj = np.array(list(traj.resample(EXAMPLES[name].get("points", 100))))
             np.save(saved, traj)
         write(name, render(EXAMPLES[name], spec, traj, objects, held, (W, H)))
 

@@ -4,8 +4,8 @@
 
 | 位置 | 動画（`videos/`） | 元の example | 内容 |
 |---|---|---|---|
-| 上左 | `panda_plan.mp4` | `example/panda_plan.py` | Panda が2本の柱を避ける（bench） |
-| 上中 | `panda_plan_difficult.mp4` | `example/panda_plan.py --difficult` | 上に天井を追加（bench） |
+| 上左 | `ladder_climb.mp4` | このディレクトリの `ladder_climb.py`（試作） | JAXON がはしごを登る |
+| 上中 | `panda_plan_difficult.mp4` | `example/panda_plan.py --difficult` | Panda が柱と天井を避けて手を伸ばす（bench） |
 | 上右 | `fetch_plan.mp4` | `example/fetch_plan.py` | Fetch がテーブルを避けて手を上に出す（bench） |
 | 下左 | `attach_box_ik_and_plan.mp4` | `example/attach_box_ik_and_plan.py` | Panda が段ボール箱を棚の上へ運ぶ |
 | 下中 | `humanoid_planning.mp4` | `example/beta/humanoid_planning.py` | JAXON が両足を固定したまま、テーブルの下へ右手を伸ばす |
@@ -15,7 +15,19 @@
 
 どれも 1920×1080、30 fps、7.5秒（開始姿勢 1秒 → 動作 5秒 → 終了姿勢 1.5秒）。
 
-「bench」の3本は `example/bench/` と同じ問題。bench のスクリプトは1万回解いて計算時間のグラフを描くものなので、動画には同じ問題を1回解く `example/` 直下のスクリプトを使う。
+上中と上右の座標軸（赤 x、緑 y、青 z）は、ゴールでの手先の位置と向き。
+
+「bench」の2本は `example/bench/` と同じ問題。bench のスクリプトは1万回解いて計算時間のグラフを描くものなので、動画には同じ問題を1回解く `example/` 直下のスクリプトを使う。
+
+## はしご登り（`ladder_climb.py`）
+
+plainmp の example にはない試作。
+
+- 指定しているもの：はしごの形、動かす順番（左足 → 右足 → 右手 → 左手を2周）、移る段。
+- plainmp が計画するもの：各区間の全身の動き。1本の手足を「手前に抜く → 次の段の手前まで上げる → 乗せる」の3区間に分け、残り3点を固定して制約付き RRT-Connect と SQP で解く（全24区間）。
+- 制約：固定する手足の位置と向き、はしごとの衝突と自己衝突、重心を水平面に投影した点が足場の手前側の 0.45 m 四方に入ること。
+- 見ていないもの：手足にかかる力、手が体重を支えられるか、動力学。手先と足裏は衝突判定の対象外。
+- 開始姿勢によっては途中で解けないため、失敗したら乱数を変えて最初からやり直す。はしごの寸法を変えると解けなくなることがある。
 
 ## 作り方
 
