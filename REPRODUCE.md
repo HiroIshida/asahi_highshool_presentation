@@ -111,7 +111,7 @@ RRT の乱数の種は 26。腕・障害物（3つ）・開始と目標の数値
 
 # 経験ライブラリのスライドの動画（JAXON）
 
-「開発手法のヒューマノイドの動作生成への適用」の `public/assets/jaxon-cases.mp4` / `.jpg` は `jaxon_demo/` が作る。
+「[私の開発手法] ヒューマノイドの動作生成への適用例」の `public/assets/jaxon-cases.mp4` / `.jpg` は `jaxon_demo/` が作る。
 
 ```bash
 jaxon_demo/run.sh
@@ -139,3 +139,32 @@ uv run --no-project --with imageio-ffmpeg==0.6.0 python -I scripts/tamp-grid.py 
 
 7回の試行でロボットが動いている区間を切り出し、パソコンの画面と上下の余白を除いて2段×4列に並べる。
 区間と切り出す範囲は `scripts/tamp-grid.py` の数値。
+
+## 探索の速さのグラフ
+
+「1から探索するよりも超高速」の `public/assets/planning-speed.svg` は `jaxon_demo/plot_speed.py` が描く。
+データ `jaxon_demo/fig17_domain2.csv` は論文（arXiv:2405.02968v4）Fig. 17 Domain 2 のベクター画像から読んだ値で、
+上の動画の実験とは別。`run.sh` で環境を作った後に実行する（Noto Sans CJK が必要）。
+
+```bash
+cd jaxon_demo && .venv/bin/python plot_speed.py
+```
+
+## 4つの問題の例の動画
+
+「様々な問題設定で検証」の `public/assets/domains.mp4` / `.jpg` は `domain_demo/` が作る。
+解いた軌道は `domain_demo/traj/` に保存してあるので、描き直しに解き直しは要らない。
+
+```bash
+domain_demo/run.sh        # 保存した軌道から描く
+domain_demo/run.sh solve  # 問題を解き直して軌道も作り直す（ネット接続と20分ほど）
+```
+
+- 問題の定義は rpbench（質点・JAXON・PR2 は論文投稿時の版、Fetch は採録時の版）。経験は使わず1から探索する。
+  質点は RRT（[diplan-cpp](https://github.com/HiroIshida/diplan-cpp)）、JAXON は rpbench の `solve_default`、
+  PR2 と Fetch は plainmp の RRTConnect（論文当時のソルバーはビルドできないか API が変わっているため）。
+- 解けた問題を時間順に並べ、95%の位置の1問を選ぶ（`pick.py`）。JAXON は目標が机の奥にある問題、
+  PR2 は障害物が7個以上の問題の中から選ぶ。解く時間は実行のたびに変わるので、解き直すと別の問題になりうる。
+- 視点は `render_jaxon.py` と `render_arms.py` の `eye` と `at`。
+- 動画の1問は問題を見せるためのもので、スライドの倍率（論文の Fig. 17 から読んだ値、定義は発表者ノート）は
+  この1問を測ったものではない。

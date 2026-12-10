@@ -130,10 +130,6 @@ src: ./slides/27-arm-map.md
 ---
 
 ---
-src: ./slides/28-multi-robot.md
----
-
----
 src: ./slides/28-sqp-replan.md
 ---
 
@@ -155,6 +151,10 @@ src: ./slides/29-experience-library.md
 
 ---
 src: ./slides/29-planning-speed.md
+---
+
+---
+src: ./slides/29-domains.md
 ---
 
 ---

@@ -362,14 +362,6 @@
 .slide-sidebar .thumb { flex: none; width: 216px; aspect-ratio: 16 / 9; background: white; border: 1px solid #c9d4e6; overflow: hidden; }
 @media print { .slide-sidebar { display: none !important; } }
 
-/* 探索にかかる時間の比較。棒の長さは秒数に比例（1秒 = 320）。 */
-.planning-time { width: 100%; margin: auto 0; }
-.planning-time svg { display: block; width: 100%; height: auto; }
-.planning-time text { fill: var(--beamer-text); font-size: var(--beamer-body); }
-.planning-time .heading, .planning-time .strong { font-weight: 700; }
-.planning-time .scratch { fill: #a9b2bc; }
-.planning-time .experience { fill: var(--beamer-blue); }
-
 /* 2×4 video grid with a text in its blank last cell. The numbers follow scripts/tamp-grid.py. */
 .beamer-video .beamer-content:has(> .grid-video) { bottom: calc(var(--beamer-footer-height) + 6px); }
 .grid-video { position: relative; flex: 1 1 0; min-height: 0; max-width: 100%; aspect-ratio: 1960 / 964; align-self: center; margin: 0; }

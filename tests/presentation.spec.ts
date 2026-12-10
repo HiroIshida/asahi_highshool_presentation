@@ -47,11 +47,11 @@ test('講演の構成・リンク・画像・ナビゲーション', async ({ pa
 
 test('a video on another site is fetched only after a click and dropped on leave', async ({ page }) => {
   const requests: string[] = []
-  await page.route('https://cuarms.github.io/**', route => {
+  await page.route('https://research.nvidia.com/**', route => {
     requests.push(route.request().url())
     return route.fulfill({ contentType: 'video/mp4', path: 'public/assets/fridge-branch.mp4' })
   })
-  await visit(page, lecture, 32)
+  await visit(page, lecture, 53)
   await expect(active(page).locator('video')).toHaveCount(0)
   expect(requests).toEqual([])
   await active(page).getByRole('button', { name: /^動画を再生：/ }).click()
@@ -110,7 +110,7 @@ test('angle map: obstacles are painted, RRT grows by itself, the arm follows the
   await button('リセット').click()
   await expect(link).toHaveAttribute('d', before!)
 
-  await visit(page, lecture, 33)
+  await visit(page, lecture, 32)
   const tightened = active(page).locator('.angle-map .replanned')
   const result = active(page).locator('.result')
   await expect(tightened).toHaveCount(0)
@@ -125,7 +125,7 @@ test('angle map: obstacles are painted, RRT grows by itself, the arm follows the
   await expect(active(page).locator('.angle-map .end.goal')).not.toHaveAttribute('cx', goal1!)
 
   // the experience cannot be adapted to these goals: the path keeps crossing an obstacle
-  await visit(page, lecture, 34)
+  await visit(page, lecture, 33)
   await expect(active(page).locator('output')).toHaveText('例 1／4　最適化 0回目')
   await button('開始').click()
   await expect(result).toHaveText('ぶつかったまま：解けない', { timeout: 15000 })
@@ -134,7 +134,7 @@ test('angle map: obstacles are painted, RRT grows by itself, the arm follows the
   await expect(active(page).locator('output')).toHaveText('例 3／4　最適化 0回目')
 
   // with an added experience for each group, the same goals are solved
-  await visit(page, lecture, 35)
+  await visit(page, lecture, 34)
   await expect(active(page).locator('.other-experience')).toHaveCount(2)
   await button('開始').click()
   await expect(active(page).locator('output')).toHaveText('例 1／4　最適化 40回目', { timeout: 15000 })
@@ -143,7 +143,7 @@ test('angle map: obstacles are painted, RRT grows by itself, the arm follows the
   await expect(tightened).toHaveCount(0)
 
   // a schematic: three experiences, one by one, cover the whole map
-  await visit(page, lecture, 36)
+  await visit(page, lecture, 35)
   const covered = active(page).locator('.cover-region.shown')
   await expect(covered).toHaveCount(0)
   for (const n of [1, 2, 3]) {

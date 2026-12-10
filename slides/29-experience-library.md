@@ -2,7 +2,7 @@
 layout: video
 ---
 
-# 開発手法のヒューマノイドの動作生成への適用
+# [私の開発手法] ヒューマノイドの動作生成への適用例
 
 <Video src="/assets/jaxon-cases.mp4" type="video/mp4" title="テーブルの高さや箱の位置、目標が違う6通りの状況で、人型ロボットJAXONが同時に手を伸ばすシミュレーション" poster="/assets/jaxon-cases.jpg" autoplay muted loop fill />
 

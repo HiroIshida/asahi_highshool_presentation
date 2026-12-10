@@ -144,3 +144,8 @@
 .beamer-timeline .beamer-content:has(> .sources) td { padding: 6px 0; }
 /* 年の幅が広いときも成果との間を空ける。列全体の幅は255pxのまま。 */
 .beamer-timeline .beamer-content:has(> .sources) td:first-child { width: 223px; padding-right: 32px; }
+/* class: domain-grid：横長の動画の下に、4つの問題の名前と倍率を同じ幅の列で並べる。 */
+.domain-grid .beamer-content > .media-player { width: 100%; aspect-ratio: 1920 / 620; margin: auto 0 4px; object-fit: contain; background: white; }
+.domain-grid .beamer-content table { margin: 0 0 auto; table-layout: fixed; }
+.domain-grid .beamer-content th, .domain-grid .beamer-content td { padding: 2px 8px; text-align: center; vertical-align: middle; border-bottom: 0; }
+.domain-grid .beamer-content td strong { color: var(--beamer-blue); }
