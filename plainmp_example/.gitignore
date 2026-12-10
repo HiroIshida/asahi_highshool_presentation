@@ -1,0 +1,5 @@
+.venv/
+.deps/
+plainmp/
+out/
+__pycache__/
