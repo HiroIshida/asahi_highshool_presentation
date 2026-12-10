@@ -349,3 +349,29 @@
 .scaling-plot .better { fill: var(--beamer-navy); font-size: 32px; font-weight: 700; }
 /* A video made of two views side by side, of which only the right one is shown. */
 .right-view .external-video video { object-fit: cover; object-position: right; }
+
+/* slide list sidebar, opened from the footer button */
+.slide-sidebar { position: fixed; z-index: 100; inset: 0 auto 0 0; width: 280px; display: flex; flex-direction: column; background: #f3f6fb; border-right: 1px solid #c9d4e6; box-shadow: 4px 0 16px rgb(0 0 0 / 15%); font-family: inherit; color: #12285a; }
+.slide-sidebar header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; font-weight: 700; border-bottom: 1px solid #c9d4e6; }
+.slide-sidebar header button { border: 0; background: none; font-size: 24px; line-height: 1; cursor: pointer; color: inherit; }
+.slide-sidebar ol { margin: 0; padding: 8px; list-style: none; overflow-y: auto; flex: 1; }
+.slide-sidebar li button { display: flex; gap: 8px; width: 100%; padding: 6px; border: 2px solid transparent; border-radius: 4px; background: none; cursor: pointer; text-align: left; }
+.slide-sidebar li[aria-current="true"] button { border-color: #2563eb; background: #e0e9fb; }
+.slide-sidebar li button:hover { border-color: #93b4ee; }
+.slide-sidebar .no { flex: none; width: 24px; font-size: 13px; text-align: right; color: #55637f; }
+.slide-sidebar .thumb { flex: none; width: 216px; aspect-ratio: 16 / 9; background: white; border: 1px solid #c9d4e6; overflow: hidden; }
+@media print { .slide-sidebar { display: none !important; } }
+
+/* 探索にかかる時間の比較。棒の長さは秒数に比例（1秒 = 320）。 */
+.planning-time { width: 100%; margin: auto 0; }
+.planning-time svg { display: block; width: 100%; height: auto; }
+.planning-time text { fill: var(--beamer-text); font-size: var(--beamer-body); }
+.planning-time .heading, .planning-time .strong { font-weight: 700; }
+.planning-time .scratch { fill: #a9b2bc; }
+.planning-time .experience { fill: var(--beamer-blue); }
+
+/* 2×4 video grid with a text in its blank last cell. The numbers follow scripts/tamp-grid.py. */
+.beamer-video .beamer-content:has(> .grid-video) { bottom: calc(var(--beamer-footer-height) + 6px); }
+.grid-video { position: relative; flex: 1 1 0; min-height: 0; max-width: 100%; aspect-ratio: 1960 / 964; align-self: center; margin: 0; }
+.grid-video > .media-player { width: 100%; height: 100%; aspect-ratio: auto; background: white; }
+.grid-video figcaption { position: absolute; right: 0; bottom: 0; width: calc(100% * 484 / 1960); height: calc(100% * 478 / 964); display: flex; align-items: flex-start; justify-content: center; text-align: center; font-size: 46px; font-weight: 700; line-height: 1.2; pointer-events: none; }

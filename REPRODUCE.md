@@ -128,3 +128,14 @@ jaxon_demo/run.sh
 - 乱数と並列実行のため、作り直すと件数や選ばれる状況が少し変わることがある。
   変わったら発表者ノートの数（66問中57問、約0.2秒）も合わせる。
 
+# 大学院での研究のスライドの素材
+
+「東大大学院（博士課程）での研究」の `public/assets/tamp-grid.mp4`・`.jpg` は、実機デモを撮影して編集した動画
+`tamp_coverlib_edit.mp4`（リポジトリには入れていない）から作る。
+
+```bash
+uv run --no-project --with imageio-ffmpeg==0.6.0 python -I scripts/tamp-grid.py 元動画の場所 "$PWD"
+```
+
+7回の試行でロボットが動いている区間を切り出し、パソコンの画面と上下の余白を除いて2段×4列に並べる。
+区間と切り出す範囲は `scripts/tamp-grid.py` の数値。

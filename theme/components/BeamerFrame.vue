@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, onMounted } from 'vue'
 import { useNav, useSlideContext } from '@slidev/client'
+import { slideSidebarOpen } from '../../lib/useSlideSidebar'
 
 withDefaults(defineProps<{ variant?: string }>(), { variant: 'default' })
 const { $slidev, $page } = useSlideContext()
@@ -51,6 +52,7 @@ async function toggleFullscreen() {
     <footer class="beamer-footer">
       <span class="footer-title">{{ $slidev.configs.title }}</span>
       <span v-if="$slidev.configs.author">{{ $slidev.configs.author }}</span>
+      <button type="button" aria-label="スライド一覧を切り替え" :aria-expanded="slideSidebarOpen" @click="navigate($event, () => { slideSidebarOpen = !slideSidebarOpen })">一覧</button>
       <button v-if="fullscreenAvailable" type="button" aria-label="全画面を切り替え" @click="navigate($event, toggleFullscreen)">全画面</button>
       <button type="button" aria-label="前のスライド" :disabled="!hasPrev" @click="navigate($event, prev)">‹</button>
       <span class="page-count" aria-live="polite">{{ $page }} / {{ total }}</span>

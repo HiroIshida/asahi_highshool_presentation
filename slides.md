@@ -10,6 +10,10 @@ src: ./slides/00-profile.md
 ---
 
 ---
+src: ./slides/00-research.md
+---
+
+---
 src: ./slides/01-assembly.md
 ---
 
@@ -139,6 +143,10 @@ src: ./slides/28-cover-map.md
 
 ---
 src: ./slides/29-experience-library.md
+---
+
+---
+src: ./slides/29-planning-speed.md
 ---
 
 ---
