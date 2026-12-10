@@ -18,14 +18,14 @@ test('講演の構成・リンク・画像・ナビゲーション', async ({ pa
   await expect(active(page).locator('.page-count')).toHaveText('1 / 53')
   await expect(active(page).getByRole('link', { name: 'youtu.be/W0QetQnXU4Q', exact: true })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=W0QetQnXU4Q')
   expect(await active(page).locator('img').evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
-  await expect(active(page).locator('.beamer-nav button')).toHaveText(['盛り上がるロボット', '身近にいないロボット', '探索という考え方', '2つの方法', '探索で動かす', '学んで動かす'])
+  await expect(active(page).locator('.beamer-nav button')).toHaveText(['盛り上がるロボット', '身近にいないロボット', '探索という考え方', '2つの方法', '探索で動かす', '学習で動かす'])
   for (const title of ['人型ロボットの蹴りと宙返り', 'これだけ技術が発達しても身近で役立つロボットがいない', '工場と身の回りの差', 'AIの発展', 'こんなにAIが発達しているのになんとかならないの？']) {
     await page.keyboard.press('PageDown')
     await expect(active(page).locator('h1')).toHaveText(title)
   }
   await active(page).getByRole('button', { name: '探索という考え方', exact: true }).click()
   await expect(active(page).locator('h1')).toHaveText('囲碁AIの例（先を読んで行動を探索）')
-  for (const title of ['少し難しい因数分解', '探索に必要なもの', 'Tシャツ畳みの場合', 'AIが発達しても難しいのはロボットを探索問題として表すのがとても難しいから', 'ロボットを動かす2つの方法', '探索ベースの方法', '例：冷蔵庫から青い缶を取り出す', '探索問題への変換', '外界の認識', '冷蔵庫の探索問題', '探索の木の展開', '探索して得られた計画', '枝の1本もまた探索問題（動作計画）']) {
+  for (const title of ['少し難しい因数分解', '探索に必要なもの', 'Tシャツ畳みの場合', 'AIが発達しても難しいのはロボットを探索問題として表すのがとても難しいから', 'ロボットを動かす2つの方法', '探索で動かす', '例：冷蔵庫から青い缶を取り出す', '探索問題への変換', '外界の認識', '冷蔵庫の探索問題', '探索の木の展開', '探索して得られた計画', '枝の1本もまた探索問題（動作計画）']) {
     await page.keyboard.press('PageDown')
     await expect(active(page).locator('h1')).toHaveText(title)
     if (title === '外界の認識') // 再生開始を待ってから次へ進む
