@@ -30,27 +30,7 @@ src: ./slides/00-sbi-box.md
 ---
 
 ---
-src: ./slides/01-assembly.md
----
-
----
-src: ./slides/02-humanoid.md
----
-
----
-src: ./slides/03-statement.md
----
-
----
-src: ./slides/04-gap.md
----
-
----
-src: ./slides/05-ai-progress.md
----
-
----
-src: ./slides/06-ai-question.md
+src: ./slides/12-approaches.md
 ---
 
 ---
@@ -66,15 +46,7 @@ src: ./slides/09-search.md
 ---
 
 ---
-src: ./slides/10-tshirt-search.md
----
-
----
-src: ./slides/11-hard-to-model.md
----
-
----
-src: ./slides/12-approaches.md
+src: ./slides/12-search-in-robotics.md
 ---
 
 ---
@@ -163,6 +135,14 @@ src: ./slides/29-planning-speed.md
 
 ---
 src: ./slides/29-domains.md
+---
+
+---
+src: ./slides/10-tshirt-search.md
+---
+
+---
+src: ./slides/11-hard-to-model.md
 ---
 
 ---
@@ -255,4 +235,16 @@ src: ./slides/50-pareto-front.md
 
 ---
 src: ./slides/50-pareto-data.md
+---
+
+---
+src: ./slides/01-assembly.md
+---
+
+---
+src: ./slides/02-humanoid.md
+---
+
+---
+src: ./slides/05-ai-progress.md
 ---
