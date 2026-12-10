@@ -4,20 +4,27 @@
 
 | 位置 | 動画（`videos/`） | 元の example | 内容 |
 |---|---|---|---|
-| 上左 | `ladder_climb.mp4` | このディレクトリの `ladder_climb.py`（試作） | JAXON がはしごを登る |
-| 上中 | `panda_plan_difficult.mp4` | `example/panda_plan.py --difficult` | Panda が柱と天井を避けて手を伸ばす（bench） |
-| 上右 | `fetch_plan.mp4` | `example/fetch_plan.py` | Fetch がテーブルを避けて手を上に出す（bench） |
-| 下左 | `attach_box_ik_and_plan.mp4` | `example/attach_box_ik_and_plan.py` | Panda が段ボール箱を棚の上へ運ぶ |
-| 下中 | `humanoid_planning.mp4` | `example/beta/humanoid_planning.py` | JAXON が両足を固定したまま、テーブルの下へ右手を伸ばす |
-| 下右 | `humanoid_lift_and_place_box.mp4` | `example/beta/humanoid_lift_and_place_box.py` | JAXON が箱を両手で持ち上げ、左側の台に置く |
+| 1（上左） | `panda_plan_difficult.mp4` | `example/panda_plan.py --difficult` | Panda が柱と天井を避けて手を伸ばす（bench） |
+| 2（上中） | `fetch_plan.mp4` | `example/fetch_plan.py` | Fetch がテーブルを避けて手を上に出す（bench） |
+| 3（上右） | `conveyor_stack.mp4` | このディレクトリの `conveyor_stack.py` | Panda がコンベヤで届く箱を取り、3・2・1の山に積む |
+| 4（下左） | `humanoid_planning.mp4` | `example/beta/humanoid_planning.py` | JAXON が両足を固定したまま、テーブルの下へ右手を伸ばす |
+| 5（下中） | `humanoid_lift_and_place_box.mp4` | `example/beta/humanoid_lift_and_place_box.py` | JAXON が箱を両手で持ち上げ、左側の台に置く |
+| 6（下右） | `ladder_climb.mp4` | このディレクトリの `ladder_climb.py`（試作） | JAXON がはしごを登る |
 
-`videos/grid_2x3.mp4` は6本を上の「位置」に並べた1本。
+`videos/grid_2x3.mp4` は6本を上の「位置」に並べた1本。番号は問題の複雑さの順（目安で、計測した指標ではない）。
 
-どれも 1920×1080、30 fps、7.5秒（開始姿勢 1秒 → 動作 5秒 → 終了姿勢 1.5秒）。
+どれも 1920×1080、30 fps、15.8秒（開始姿勢 1.5秒 → 動作 12秒 → 終了姿勢 2.25秒）。
 
-上中と上右の座標軸（赤 x、緑 y、青 z）は、ゴールでの手先の位置と向き。
+1と2の座標軸（赤 x、緑 y、青 z）は、ゴールでの手先の位置と向き。
 
-「bench」の2本は `example/bench/` と同じ問題。bench のスクリプトは1万回解いて計算時間のグラフを描くものなので、動画には同じ問題を1回解く `example/` 直下のスクリプトを使う。
+「bench」の2本（1と2）は `example/bench/` と同じ問題。bench のスクリプトは1万回解いて計算時間のグラフを描くものなので、動画には同じ問題を1回解く `example/` 直下のスクリプトを使う。
+
+## コンベヤの箱積み（`conveyor_stack.py`）
+
+- 指定しているもの：積む位置と順番、真上からの下降・上昇、指の開閉、ベルトの動き。
+- plainmp が計画するもの：取る位置と積む位置の間の移動（行き6回、戻り5回）。制約付き RRT-Connect と SQP で解く。
+- 制約：手先を真下に向けたままにする（箱が傾かない）。腕と持っている箱が、ベルト、台、積んだ箱、床にぶつからない。
+- 見ていないもの：把持の力、箱の重さや接触の物理。ベルト上の次の箱は衝突判定の対象外。真上への下降・上昇は衝突判定をしていない。
 
 ## はしご登り（`ladder_climb.py`）
 
@@ -66,7 +73,7 @@ plainmp の example にはない試作。
 ## 注意
 
 - 探索は乱数を使うため、解き直すと動きが少し変わる（`np.random.seed(0)` を入れても OMPL と並列探索は固定されない）。気に入った動きは `out/名前.npy` を残して `--reuse` する。`out/` は git に入らない。
-- 全ての動画で動作を5秒にそろえている。実機の速度でも、問題ごとの動きの長さの比でもない。計算時間も動画には含まれない。
+- 全ての動画で動作を12秒にそろえている。実機の速度でも、問題ごとの動きの長さの比でもない。計算時間も動画には含まれない。
 - パッケージの版は `requirements.lock.txt` で固定している。scikit-robot を新しくすると、Panda のモデルの置き場所が変わって読めなくなる（0.5.2 で確認）。
 - ロボットの3Dモデルは初回に `~/.skrobot` と `~/.cache` へダウンロードされる。
 - JAXON の実行中に出る `violate max-angle` の表示は、関節の限界を約 0.0001 rad 超えたという警告。

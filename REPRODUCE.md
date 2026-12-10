@@ -128,6 +128,20 @@ jaxon_demo/run.sh
 - 乱数と並列実行のため、作り直すと件数や選ばれる状況が少し変わることがある。
   変わったら発表者ノートの数（66問中57問、約0.2秒）も合わせる。
 
+# plainmp のスライドの動画
+
+「東大大学院での研究（探索による方法）」の1枚目（6つの動作計画）の `public/assets/plainmp-grid.mp4`・`.jpg` は `plainmp_example/` が作る。
+手順と、6つの問題の内容は `plainmp_example/README.md`。
+
+```bash
+cd plainmp_example
+./setup.sh                              # 初回のみ
+.venv/bin/python make_video.py          # 6本を解いて描く
+.venv/bin/python make_video.py --grid   # 2×3 の1本
+cp videos/grid_2x3.mp4 ../public/assets/plainmp-grid.mp4
+.venv/bin/python -c "import imageio.v3 as iio; iio.imwrite('../public/assets/plainmp-grid.jpg', iio.imread('videos/grid_2x3.mp4', index=270, plugin='FFMPEG'), quality=88)"
+```
+
 # 大学院での研究のスライドの素材
 
 「東大大学院での研究（探索による方法）」の `public/assets/tamp-grid.mp4`・`.jpg` は、実機デモを撮影して編集した動画

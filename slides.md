@@ -10,6 +10,10 @@ src: ./slides/00-profile.md
 ---
 
 ---
+src: ./slides/00-plainmp.md
+---
+
+---
 src: ./slides/00-research.md
 ---
 

@@ -19,6 +19,8 @@ import numpy as np
 import pyrender
 import trimesh
 from PIL import Image
+from skrobot.coordinates import Coordinates
+from skrobot.model.primitives import Box
 from plainmp.trajectory import Trajectory
 
 HERE = Path(__file__).resolve().parent
@@ -26,7 +28,7 @@ OUT = HERE / "out"
 VIDEOS = HERE / "videos"
 W, H, FPS = 1920, 1080, 30
 ROWS, COLS, GAP = 2, 3, 4
-HOLD_START, MOVE, HOLD_END = 1.0, 5.0, 1.5  # 秒。全ての動画で共通
+HOLD_START, MOVE, HOLD_END = 1.5, 12.0, 2.25  # 秒。全ての動画で共通
 
 BROWN = [150, 100, 60, 255]
 SHELF = [150, 165, 205, 255]
@@ -35,33 +37,65 @@ BLUE = [60, 100, 165, 255]
 GOAL = [20, 175, 60, 90]
 
 POLE = [100, 110, 190, 255]
+BELT, STRIPE, PALLET = [80, 85, 95, 255], [150, 155, 165, 255], [110, 130, 180, 255]
+CARTONS = [[165, 110, 60, 255], [200, 150, 90, 255]]
 LADDER = [150, 100, 60, 255]
 CEILING = [100, 190, 110, 60]  # 上から中が見えるように透かす
 
 # eye / at / yfov：カメラの位置、注視点、縦の画角。cell：2×3 の1マス用に上書きする値
-# 並び順がそのまま 2×3 の並び順
+# 並び順がそのまま 2×3 の並び順（左上から右へ、易しい問題から複雑な問題の順）
 # goal：ゴールに座標軸を表示する手先（リンク名と、そこから指先までのずれ）
 # points：軌道を取り直す点数、steady：緩急をつけず一定の速さで再生
 EXAMPLES = {
-    "ladder_climb": dict(  # plainmp の example ではなく、このディレクトリの試作
-        script="../../ladder_climb.py", points=500, steady=True,
-        eye=[-1.9, -3.5, 2.1], at=[0.4, 0.0, 1.4], yfov=0.75, cell=dict(yfov=0.64)),
     "panda_plan_difficult": dict(
         script="panda_plan.py", argv=["--difficult"], goal=("panda_hand", [0, 0, 0.1]),
         eye=[2.45, -1.3, 0.93], at=[0.0, 0.0, 0.53], yfov=0.6, cell={}),
     "fetch_plan": dict(
         script="fetch_plan.py", goal=("gripper_link", [0, 0, 0]),
         eye=[0.1, -3.1, 1.45], at=[0.45, -0.1, 0.8], yfov=0.62, cell=dict(yfov=0.68)),
-    "attach_box_ik_and_plan": dict(
-        script="attach_box_ik_and_plan.py",
-        eye=[2.0, -1.25, 1.35], at=[0.12, 0.12, 0.43], yfov=0.52, cell=dict(yfov=0.66)),
+    "conveyor_stack": dict(  # plainmp の example ではなく、このディレクトリのデモ
+        script="../../conveyor_stack.py", steady=True,
+        eye=[0.95, 1.8, 1.05], at=[0.5, -0.05, 0.22], yfov=0.62, cell=dict(yfov=0.72)),
     "humanoid_planning": dict(
         script="beta/humanoid_planning.py",
         eye=[-0.9, -3.4, 1.15], at=[0.35, -0.3, 0.8], yfov=0.62, cell={}),
     "humanoid_lift_and_place_box": dict(
         script="beta/humanoid_lift_and_place_box.py",
         eye=[2.7, -2.1, 2.0], at=[0.15, 0.2, 0.75], yfov=0.62, cell={}),
+    "ladder_climb": dict(  # plainmp の example ではなく、このディレクトリの試作
+        script="../../ladder_climb.py", points=500, steady=True,
+        eye=[-1.9, -3.5, 2.1], at=[0.4, 0.0, 1.4], yfov=0.75, cell=dict(yfov=0.64)),
 }
+
+
+class StackState:
+    """conveyor_stack の1コマ（関節角、指の開き、箱の位置と向き）を画面の物体に反映する。"""
+
+    STRIPES, SPACING = 15, 0.1
+
+    def __init__(self, g):
+        self.spec = g["spec"]
+        self.belt = g["belt"]
+        self.boxes = [Box(list(g["BOX"])) for _ in range(g["N"])]
+        self.stripes = [Box([0.012, 0.16, 0.002]) for _ in range(self.STRIPES)]
+        self.start_x = g["frames"][0][-4]  # 最後の箱はベルトと一緒にしか動かない
+
+    def get_robot_model(self, **kwargs):
+        return self.spec.get_robot_model(**kwargs)
+
+    def set_skrobot_model_state(self, robot, state):
+        self.spec.set_skrobot_model_state(robot, state[:7])
+        robot.panda_finger_joint1.joint_angle(state[7])
+        robot.panda_finger_joint2.joint_angle(state[7])
+        poses = state[8:].reshape(-1, 4)
+        for box, (x, y, z, yaw) in zip(self.boxes, poses):
+            box.newcoords(Coordinates([x, y, z], rot=[yaw, 0, 0]))
+        shift = (poses[-1, 0] - self.start_x) % self.SPACING
+        center = self.belt.worldpos()
+        left = center[0] - self.belt.extents[0] / 2
+        for i, stripe in enumerate(self.stripes):
+            x = left + self.SPACING * i + shift
+            stripe.newcoords(Coordinates([x, center[1], center[2] + self.belt.extents[2] / 2]))
 
 
 def solve(name):
@@ -74,6 +108,12 @@ def solve(name):
 
 def scene_of(name, g):
     """(spec, 軌道, [(物体, 色)], 手に持つ物と手先の名前) を返す。"""
+    if name == "conveyor_stack":
+        state = StackState(g)
+        objects = [(g["belt"], BELT), (g["pallet"], PALLET)]
+        objects += [(s, STRIPE) for s in state.stripes]
+        objects += [(b, CARTONS[i % 2]) for i, b in enumerate(state.boxes)]
+        return state, g["frames"], objects, None
     if name == "ladder_climb":
         objects = [(p, LADDER) for p in g["ladder"]]
         return g["jspec"], Trajectory(list(g["ladder_traj"])), objects, None
@@ -217,6 +257,8 @@ def main():
         saved = OUT / f"{name}.npy"
         if args.reuse:
             traj = np.load(saved)
+        elif isinstance(traj, np.ndarray):  # 時間の刻みまで決めてある動き
+            np.save(saved, traj)
         else:
             # 経路は点の間隔がばらつくので、等間隔に取り直す
             traj = np.array(list(traj.resample(EXAMPLES[name].get("points", 100))))
