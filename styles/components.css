@@ -364,6 +364,8 @@
 /* Short notes in smaller type, to leave the room to a large video. */
 .video-note .beamer-content > ul { font-size: var(--beamer-note); line-height: 1.35; }
 .video-note .beamer-content li + li, .video-note .beamer-content li > ul { margin-top: .1em; }
+/* Short notes in smaller type beside a large photo. */
+.photo-note .beamer-column > ul { font-size: var(--beamer-note); line-height: 1.35; }
 
 /* A video made of two views side by side, of which only the right one is shown. */
 .right-view .external-video video { object-fit: cover; object-position: right; }
