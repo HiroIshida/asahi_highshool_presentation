@@ -6,6 +6,10 @@ info: 高校生向けロボティクス講演
 favicon: /favicon.svg
 monaco: false
 record: false
+src: ./slides/00-profile.md
+---
+
+---
 src: ./slides/01-assembly.md
 ---
 
