@@ -230,6 +230,18 @@ src: ./slides/49-sbi-speed.md
 ---
 
 ---
+src: ./slides/49-summary-approaches.md
+---
+
+---
+src: ./slides/49-summary-data.md
+---
+
+---
+src: ./slides/49-summary-open.md
+---
+
+---
 src: ./slides/50-pareto-front.md
 ---
 
