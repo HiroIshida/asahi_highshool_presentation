@@ -3,10 +3,10 @@ layout: video
 class: video-note
 ---
 
-# SB Intuitions：速さを追求
+# SB Intuitionsでの研究（速さを追求）
 
-- 【定石】操縦者8人が毎日データ収集、これを数十日続ける
-- 【SB Intuitionsの特徴】等倍速でも見ていられる、AIによる動作生成
+- 【定石】操縦者8人が毎日データ収集、これを数十日続け大量のデータを取得
+- 【SB Intuitionsの特徴】等倍速でも見ていられる、AIによるロボットのタスク実行
   - データの品質向上と強化学習を中心に研究
 
 <Video class="fill" src="/assets/sbi-tshirt-speed.mp4" type="video/mp4" title="SB IntuitionsのロボットがTシャツを畳む様子。左が今の版、右が4月の版" poster="/assets/sbi-tshirt-speed.jpg" muted />
