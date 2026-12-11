@@ -34,6 +34,10 @@ src: ./slides/12-approaches.md
 ---
 
 ---
+src: ./slides/13-search-based.md
+---
+
+---
 src: ./slides/07-go-ai.md
 ---
 
@@ -47,10 +51,6 @@ src: ./slides/09-search.md
 
 ---
 src: ./slides/12-search-in-robotics.md
----
-
----
-src: ./slides/13-search-based.md
 ---
 
 ---

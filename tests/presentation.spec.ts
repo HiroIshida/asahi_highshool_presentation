@@ -32,9 +32,7 @@ test('講演の構成・リンク・画像・ナビゲーション', async ({ pa
   await expect(active(page).locator('h1')).toHaveText('ロボットを動かす2つの方法')
   await expect(active(page).locator('.page-count')).toHaveText('7 / 64')
   await expect(active(page).locator('.beamer-nav button')).toHaveText(['2つの方法', '探索という考え方', '探索で動かす', '学習で動かす', 'まとめ', '付録'])
-  await page.keyboard.press('PageDown')
-  await expect(active(page).locator('h1')).toHaveText('囲碁AIの例（先を読んで行動を探索）')
-  for (const title of ['少し難しい因数分解', '探索に必要なもの', 'ロボットでも探索が使われてきた', '探索で動かす', '例：冷蔵庫から青い缶を取り出す', '探索問題への変換', '外界の認識', '冷蔵庫の探索問題', '探索の木の展開', '探索して得られた計画', '枝の1本もまた探索問題（動作計画）']) {
+  for (const title of ['探索で動かす', '囲碁AIの例（先を読んで行動を探索）', '少し難しい因数分解', '探索に必要なもの', 'ロボットでも探索が使われてきた', '例：冷蔵庫から青い缶を取り出す', '探索問題への変換', '外界の認識', '冷蔵庫の探索問題', '探索の木の展開', '探索して得られた計画', '枝の1本もまた探索問題（動作計画）']) {
     await page.keyboard.press('PageDown')
     await expect(active(page).locator('h1')).toHaveText(title)
     if (title === '外界の認識') // 再生開始を待ってから次へ進む
@@ -44,6 +42,7 @@ test('講演の構成・リンク・画像・ナビゲーション', async ({ pa
     if (title === '探索に必要なもの') await expect(active(page).locator('thead th')).toHaveText(['要素', '囲碁では', '数学では'])
   }
   await visit(page, lecture, 33)
+  await expect.poll(() => active(page).locator('video').evaluate(el => (el as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
   for (const title of ['ピック&プレイスとTシャツ畳み', 'ロボットの動作生成を探索問題として表すのはとても難しい']) {
     await page.keyboard.press('PageDown')
     await expect(active(page).locator('h1')).toHaveText(title)
@@ -198,7 +197,7 @@ test('robot data: plays only after a click, and the angles follow the video', as
 })
 
 test('囲碁の探索の木：段階表示とリセット', async ({ page }, testInfo) => {
-  await visit(page, lecture, 8)
+  await visit(page, lecture, 9)
   const boards = active(page).locator('.go-board')
   await expect(boards).toHaveCount(1)
   const next = active(page).getByRole('button', { name: '次へ', exact: true })
@@ -212,7 +211,7 @@ test('囲碁の探索の木：段階表示とリセット', async ({ page }, tes
 })
 
 test('因数分解の探索の木：正しい枝の選択', async ({ page }, testInfo) => {
-  await visit(page, lecture, 9)
+  await visit(page, lecture, 10)
   const next = active(page).getByRole('button', { name: '次へ', exact: true })
   const dead = active(page).locator('.factor-dead')
   await expect(dead).toHaveCount(0)
