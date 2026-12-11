@@ -120,7 +120,7 @@
 .search-growth .interactive-controls button { padding-block: 4px; }
 .branch-plan { --plate-ink: #33271b; --plate-new: #1677c8; display: flex; align-items: center; gap: 28px; width: 100%; min-height: 0; margin: 0; }
 .branch-plan .panel > span { display: block; margin-top: 10px; font-size: var(--beamer-body); text-align: center; }
-.branch-plan svg { display: block; width: 620px; height: 520px; }
+.branch-plan > .panel > svg { display: block; width: 620px; height: 520px; }
 .branch-plan > b { font-size: 80px; color: var(--plate-new); }
 .branch-plan .panel .media-player, .branch-plan video { display: block; width: 757px; height: 520px; object-fit: contain; }
 .branch-plan .rest { fill: none; stroke: var(--plate-ink); stroke-opacity: .22; stroke-width: 1; }
@@ -129,8 +129,8 @@
 .branch-plan .lens { fill: none; stroke: var(--plate-new); stroke-width: 3; stroke-dasharray: 8 7; }
 .branch-plan .named { fill: white; stroke: var(--plate-ink); stroke-width: 2.5; }
 .branch-plan .end { fill: var(--plate-new); }
-.branch-plan text { fill: var(--plate-ink); font-size: 27px; text-anchor: middle; }
-.branch-plan text.start { font-size: 23px; }
+.branch-plan > .panel > svg text { fill: var(--plate-ink); font-size: 27px; text-anchor: middle; }
+.branch-plan > .panel > svg text.start { font-size: 23px; }
 .arm-configuration .space text { text-anchor: middle; }
 .arm-configuration text.joint-number { fill: white; font-size: 18px; text-anchor: middle; }
 .arm-configuration text.coordinate { font-variant-numeric: tabular-nums; }

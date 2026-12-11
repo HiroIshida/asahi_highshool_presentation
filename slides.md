@@ -110,6 +110,10 @@ src: ./slides/27-arm-map.md
 ---
 
 ---
+src: ./slides/27-tree-within-tree.md
+---
+
+---
 src: ./slides/28-sqp-replan.md
 ---
 

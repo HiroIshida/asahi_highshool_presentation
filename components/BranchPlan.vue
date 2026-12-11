@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import record from '../lib/tamp-growth.json'
+import RrtSteps from './RrtSteps.vue'
 import Video from './Video.vue'
+
+defineProps<{ showRrt?: boolean }>()
 
 // One branch of the tree shown by <SearchGrowth />, chosen by planning_demo: a hard carry.
 const nodes = record.nodes.map(n => ({ ...n, px: 10 + n.x * 580, py: 24 + n.depth * 46 }))
@@ -17,7 +20,7 @@ const middle = { x: (branch.from.px + branch.to.px) / 2, y: (branch.from.py + br
 <template>
   <figure class="branch-plan">
     <div class="panel">
-      <svg viewBox="0 -8 600 568" role="img" aria-label="探索の木。缶Bをつかむ1本の枝が強調されている">
+      <svg viewBox="0 -8 600 568" role="img" aria-label="作業の探索木。缶を運ぶ1本の枝が強調されている">
         <path class="rest" :d="rest" />
         <path class="trail" :d="trail" />
         <line class="branch" :x1="branch.from.px" :y1="branch.from.py" :x2="branch.to.px" :y2="branch.to.py" />
@@ -27,10 +30,14 @@ const middle = { x: (branch.from.px + branch.to.px) / 2, y: (branch.from.py + br
         </g>
         <circle class="end" :cx="branch.to.px" :cy="branch.to.py" r="9" />
       </svg>
-      <span>枝1本</span>
+      <span>{{ showRrt ? '作業の探索木' : '枝1本' }}</span>
     </div>
     <b aria-hidden="true">→</b>
-    <div class="panel">
+    <div v-if="showRrt" class="panel">
+      <RrtSteps complete />
+      <span>腕の動きの探索木（RRT）</span>
+    </div>
+    <div v-else class="panel">
       <Video src="/assets/fridge-branch.mp4" type="video/mp4" title="ロボットの腕が缶を持ったまま、ほかの缶の手前を回り込んで運ぶ様子"
         poster="/assets/fridge-branch.jpg" autoplay muted loop />
       <span>缶を運ぶ道を探す問題</span>

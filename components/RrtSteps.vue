@@ -5,6 +5,8 @@ import { limits, rrtTree, type Pose } from '../lib/armMap'
 import { usePlayback } from '../lib/usePlayback'
 import AngleMap from './AngleMap.vue'
 
+const props = defineProps<{ complete?: boolean }>()
+
 // RRT on the map: the tree keeps growing, branch by branch, while it plays.
 const tree = computed(() => rrtTree)
 const last = computed(() => tree.value.trials.length)
@@ -15,7 +17,7 @@ const running = usePlayback((passed) => {
   position.value = Math.min(last.value, position.value + passed * 60)
   return position.value < last.value
 })
-const at = computed(() => isPrintMode.value ? last.value : Math.floor(position.value))
+const at = computed(() => props.complete || isPrintMode.value ? last.value : Math.floor(position.value))
 const done = computed(() => at.value >= last.value)
 
 const x = (p: Pose) => p[0] + limits[0]
@@ -43,14 +45,14 @@ function reset() {
 }
 </script>
 <template>
-  <figure class="angle-lesson rrt-steps" @keydown.stop>
+  <figure class="angle-lesson" :class="{ 'rrt-steps': !complete }" @keydown.stop>
     <div class="panel">
       <AngleMap ends>
         <path class="branches" :d="branches" />
         <path v-if="route" class="route" :d="route" />
       </AngleMap>
     </div>
-    <figcaption>
+    <figcaption v-if="!complete">
       <output aria-live="polite">{{ done ? 'ゴールに到着' : '　' }}</output>
       <div class="interactive-controls">
         <button type="button" :aria-pressed="running" @click="play">{{ running ? '一時停止' : '開始' }}</button>
