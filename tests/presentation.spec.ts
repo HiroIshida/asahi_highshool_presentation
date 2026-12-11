@@ -32,7 +32,7 @@ test('講演の構成・リンク・画像・ナビゲーション', async ({ pa
   await expect(active(page).locator('h1')).toHaveText('ロボットを動かす2つの方法')
   await expect(active(page).locator('.page-count')).toHaveText('7 / 64')
   await expect(active(page).locator('.beamer-nav button')).toHaveText(['2つの方法', '探索という考え方', '探索で動かす', '学習で動かす', 'まとめ', '付録'])
-  for (const title of ['探索で動かす', '囲碁AIの例（先を読んで行動を探索）', '少し難しい因数分解', '探索に必要なもの', 'ロボットでも探索が使われてきた', '例：冷蔵庫から青い缶を取り出す', '探索問題への変換', '外界の認識', '冷蔵庫の探索問題', '探索の木の展開', '探索して得られた計画', '枝の1本もまた探索問題（動作計画）']) {
+  for (const title of ['探索で動かす', '囲碁AIの例（先を読んで行動を探索）', '少し難しい因数分解', '探索に必要なもの', 'ロボットでも探索が使われてきた', '例：冷蔵庫から青い缶を取り出す', 'ロボットが動くまで', '外界の認識', '冷蔵庫の探索問題', '探索の木の展開', '探索して得られた計画', '枝の1本もまた探索問題（動作計画）']) {
     await page.keyboard.press('PageDown')
     await expect(active(page).locator('h1')).toHaveText(title)
     if (title === '外界の認識') // 再生開始を待ってから次へ進む
