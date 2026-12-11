@@ -43,7 +43,7 @@ test('講演の構成・リンク・画像・ナビゲーション', async ({ pa
   }
   await visit(page, lecture, 34)
   await expect.poll(() => active(page).locator('video').evaluate(el => (el as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
-  for (const title of ['ピック&プレイスとTシャツ畳み', 'ロボットの動作生成を探索問題として表すのはとても難しい']) {
+  for (const title of ['ロボットの作業と探索の4要素', 'ロボットの動作生成を探索問題として表すのはとても難しい']) {
     await page.keyboard.press('PageDown')
     await expect(active(page).locator('h1')).toHaveText(title)
   }
