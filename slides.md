@@ -66,6 +66,10 @@ src: ./slides/16-observation.md
 ---
 
 ---
+src: ./slides/17-world-representation.md
+---
+
+---
 src: ./slides/18-robot-search.md
 ---
 

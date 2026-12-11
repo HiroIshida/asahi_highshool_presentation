@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url'
 
 const active = (page: Page) => page.locator('.slidev-page-active .beamer')
 
-for (const [directory, count] of [['dist-standalone', 65], ['dist-standalone-examples', 12]] as const) {
+for (const [directory, count] of [['dist-standalone', 66], ['dist-standalone-examples', 12]] as const) {
   test(`${directory}: HTMLだけを別フォルダへ移し、オフラインで全ページを開く`, async ({ page, context }, testInfo) => {
     const isolated = await mkdtemp(join(tmpdir(), 'asahi-standalone-'))
     const file = join(isolated, 'slides.html')
@@ -31,12 +31,12 @@ for (const [directory, count] of [['dist-standalone', 65], ['dist-standalone-exa
       }
 
       if (directory === 'dist-standalone') {
-        await page.goto(`${url}#/63`)
+        await page.goto(`${url}#/64`)
         await page.keyboard.press('ArrowRight')
         await expect(active(page).locator('h1')).toHaveText('人型ロボットの蹴りと宙返り')
         await active(page).getByRole('button', { name: '付録', exact: true }).click()
-        await expect(active(page).locator('.page-count')).toHaveText('61 / 65')
-        await page.goto(`${url}#/63`)
+        await expect(active(page).locator('.page-count')).toHaveText('62 / 66')
+        await page.goto(`${url}#/64`)
         await expect(active(page).getByRole('link', { name: 'youtu.be/W0QetQnXU4Q', exact: true })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=W0QetQnXU4Q')
       }
       else {
@@ -69,7 +69,7 @@ for (const [directory, count] of [['dist-standalone', 65], ['dist-standalone-exa
 
 test('単一HTMLでも従来どおりYouTubeを埋め込み、退出時に停止', async ({ page }) => {
   await page.route('https://www.youtube.com/embed/**', route => route.fulfill({ contentType: 'text/html', body: '<p>Video test fixture</p>' }))
-  await page.goto(`${pathToFileURL(join(process.cwd(), 'dist-standalone/slides.html')).href}#/63`)
+  await page.goto(`${pathToFileURL(join(process.cwd(), 'dist-standalone/slides.html')).href}#/64`)
   await active(page).getByRole('button', { name: /^動画を再生：/ }).click()
   await expect(active(page).locator('iframe')).toHaveAttribute('src', /youtube\.com\/embed\/W0QetQnXU4Q\?autoplay=1/)
   await active(page).getByRole('button', { name: '次のスライド', exact: true }).click()
